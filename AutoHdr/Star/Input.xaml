@@ -1,0 +1,282 @@
+<!-- Поле ввода Star для WPF: TextBox и PasswordBox. Описание — input.md
+     Нужны ресурсы dist/xaml/Star.Light.xaml или Star.Dark.xaml, components/Base.xaml. Полоса многострочного — из navigation/ScrollBar.xaml
+     Tag: Geometry — иконка в начале, строка — единица в конце. AutomationProperties.HelpText — пример значения в пустом поле -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- Подписи для диктора и подсказок. Продукт на другом языке перекрывает их в ресурсах приложения -->
+  <sys:String x:Key="Star.Input.ClearText">Очистить</sys:String>
+
+  <!-- Кнопка «Очистить» внутри поиска. Скругление концентрично рамке -->
+  <Style x:Key="Star.Input.Clear" TargetType="Button">
+    <Setter Property="Width" Value="28"/>
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.IconDefault}"/>
+    <Setter Property="Cursor" Value="Arrow"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.ExtraSmall}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <Border x:Name="Hover" Opacity="0" CornerRadius="{DynamicResource Star.BorderRadiusExtraSmall}" Background="{DynamicResource Star.SurfaceDefaultPressed}"/>
+            <ContentControl Style="{StaticResource Star.Icon}" Content="{StaticResource Star.Icon.XBold}" HorizontalAlignment="Center"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource Star.TextHeading}"/>
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></Trigger.ExitActions>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Однострочное поле, средний размер -->
+  <Style x:Key="Star.Input" TargetType="TextBox">
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Star.FontFamilyBody}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.BodyMediumFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.BodyMediumFontWeight}"/>
+    <Setter Property="TextBlock.LineHeight" Value="{DynamicResource Star.BodyMediumLineHeight}"/>
+    <Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextHeading}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Star.TextHeading}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource Star.SurfaceAction}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Border x:Name="Frame" CornerRadius="{DynamicResource Star.BorderRadiusSmall}" Background="{DynamicResource Star.SurfaceDefault}"
+                    BorderThickness="{DynamicResource Star.BorderWidthSmall}" BorderBrush="{DynamicResource Star.BorderStrong}"/>
+            <Border x:Name="Hover" Opacity="0" Margin="1" CornerRadius="{Binding CornerRadius, ElementName=Frame}" Background="{DynamicResource Star.SurfaceDefaultHover}"/>
+            <!-- Ошибка отдельным слоем: толщина 2 не сдвигает текст -->
+            <Border x:Name="Error" Visibility="Hidden" CornerRadius="{DynamicResource Star.BorderRadiusSmall}"
+                    BorderThickness="{DynamicResource Star.BorderWidthMedium}" BorderBrush="{DynamicResource Star.BorderError}"/>
+            <!-- Фокус: рамка становится 2 px поверх обычной, размер поля не меняется -->
+            <Border x:Name="Focus" Opacity="0" IsHitTestVisible="False" CornerRadius="{DynamicResource Star.BorderRadiusSmall}"
+                    BorderThickness="{DynamicResource Star.BorderWidthMedium}" BorderBrush="{DynamicResource Star.BorderFocus}"/>
+            <DockPanel Margin="{DynamicResource Star.BorderWidthSmall}">
+              <Border x:Name="ClearSlot" DockPanel.Dock="Right" Margin="0,0,4,0" Visibility="{DynamicResource Input.ClearVisibility}">
+                <Button x:Name="PART_Clear" Style="{StaticResource Star.Input.Clear}" AutomationProperties.Name="{DynamicResource Star.Input.ClearText}"/>
+              </Border>
+              <Grid Margin="{TemplateBinding Padding}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <!-- Tag идёт в оба места, а шаблон по типу решает, где показать: MaxWidth — размер иконки, Tag — зазор до текста -->
+                <ContentPresenter x:Name="Lead" Content="{TemplateBinding Tag}" MaxWidth="24" Tag="0,0,8,0" VerticalAlignment="Center"
+                                  TextElement.Foreground="{DynamicResource Star.IconDefault}">
+                  <ContentPresenter.Resources>
+                    <DataTemplate DataType="{x:Type sys:String}"/>
+                    <DataTemplate DataType="{x:Type Geometry}">
+                      <Viewbox x:Name="Box" Width="16" Height="16" Margin="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
+                        <Canvas Width="256" Height="256">
+                          <Path Data="{Binding}" Fill="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"/>
+                        </Canvas>
+                      </Viewbox>
+                      <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding MinHeight, RelativeSource={RelativeSource AncestorType=TextBox}}" Value="44">
+                          <Setter TargetName="Box" Property="Width" Value="20"/>
+                          <Setter TargetName="Box" Property="Height" Value="20"/>
+                        </DataTrigger>
+                      </DataTemplate.Triggers>
+                    </DataTemplate>
+                  </ContentPresenter.Resources>
+                </ContentPresenter>
+                <TextBlock x:Name="Example" Grid.Column="1" Visibility="Collapsed" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                           Text="{Binding (AutomationProperties.HelpText), RelativeSource={RelativeSource TemplatedParent}}"
+                           Foreground="{DynamicResource Star.TextPlaceholder}" TextWrapping="{TemplateBinding TextWrapping}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+                <!-- Поле внутри WPF само отступает на 2 px по бокам: гасим -->
+                <ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" Margin="-2,0" Focusable="False" Background="Transparent"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                  <!-- Свой шаблон ради полосы Star: DynamicResource не требует грузить ScrollBar.xaml раньше -->
+                  <ScrollViewer.Template>
+                    <ControlTemplate TargetType="ScrollViewer">
+                      <DockPanel>
+                        <ScrollBar x:Name="PART_VerticalScrollBar" DockPanel.Dock="Right" Style="{DynamicResource Star.ScrollBar}"
+                                   Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Value="{Binding VerticalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                      </DockPanel>
+                    </ControlTemplate>
+                  </ScrollViewer.Template>
+                </ScrollViewer>
+                <ContentPresenter x:Name="Trail" Grid.Column="2" Content="{TemplateBinding Tag}" Tag="8,0,0,0" VerticalAlignment="Center"
+                                  TextElement.Foreground="{DynamicResource Star.TextCaption}">
+                  <ContentPresenter.Resources>
+                    <DataTemplate DataType="{x:Type Geometry}"/>
+                    <DataTemplate DataType="{x:Type sys:String}">
+                      <TextBlock Text="{Binding}" Margin="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContentPresenter}}"/>
+                    </DataTemplate>
+                  </ContentPresenter.Resources>
+                </ContentPresenter>
+              </Grid>
+            </DockPanel>
+          </Grid>
+          <ControlTemplate.Resources>
+            <!-- Кнопка «Очистить» есть только у поиска: Star.Input.Search переопределяет это значение -->
+            <Visibility x:Key="Input.ClearVisibility">Collapsed</Visibility>
+          </ControlTemplate.Resources>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Example" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="PART_Clear" Property="Visibility" Value="Hidden"/>
+            </Trigger>
+            <Trigger Property="MinHeight" Value="28">
+              <Setter TargetName="Lead" Property="Tag" Value="0,0,4,0"/>
+              <Setter TargetName="Trail" Property="Tag" Value="4,0,0,0"/>
+            </Trigger>
+            <Trigger Property="MinHeight" Value="44">
+              <Setter TargetName="Focus" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusMedium}"/>
+              <Setter TargetName="Frame" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusMedium}"/>
+              <Setter TargetName="Error" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusMedium}"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.FocusOn}"/></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.FocusOff}"/></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="Validation.HasError" Value="True">
+              <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Star.BorderError}"/>
+              <Setter TargetName="Error" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsReadOnly" Value="True">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Star.SurfaceDefaultSecondary}"/>
+              <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Star.BorderDefault}"/>
+              <Setter TargetName="PART_Clear" Property="Visibility" Value="Hidden"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Star.SurfaceDisabled}"/>
+              <Setter TargetName="Frame" Property="BorderBrush" Value="Transparent"/>
+              <Setter TargetName="Error" Property="Visibility" Value="Hidden"/>
+              <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+              <Setter TargetName="Lead" Property="TextElement.Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+              <Setter TargetName="Trail" Property="TextElement.Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+              <Setter TargetName="Example" Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+              <Setter TargetName="PART_Clear" Property="Visibility" Value="Hidden"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Star.Input.Small" TargetType="TextBox" BasedOn="{StaticResource Star.Input}">
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="Padding" Value="8,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.BodySmallFontSize}"/>
+    <Setter Property="TextBlock.LineHeight" Value="{DynamicResource Star.BodySmallLineHeight}"/>
+  </Style>
+
+  <Style x:Key="Star.Input.Large" TargetType="TextBox" BasedOn="{StaticResource Star.Input}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="Padding" Value="16,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.BodyLargeFontSize}"/>
+    <Setter Property="TextBlock.LineHeight" Value="{DynamicResource Star.BodyLargeLineHeight}"/>
+  </Style>
+
+  <!-- Многострочное: от 80, растёт с текстом до 240, дальше прокрутка -->
+  <Style x:Key="Star.Input.Multiline" TargetType="TextBox" BasedOn="{StaticResource Star.Input}">
+    <Setter Property="MinHeight" Value="80"/>
+    <Setter Property="MaxHeight" Value="240"/>
+    <Setter Property="Padding" Value="12,8"/>
+    <Setter Property="AcceptsReturn" Value="True"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="VerticalContentAlignment" Value="Top"/>
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+  </Style>
+
+  <!-- Поиск: лупа и «Очистить». Очищает продукт: Click кнопки PART_Clear всплывает до TextBox -->
+  <Style x:Key="Star.Input.Search" TargetType="TextBox" BasedOn="{StaticResource Star.Input}">
+    <Style.Resources>
+      <Visibility x:Key="Input.ClearVisibility">Visible</Visibility>
+    </Style.Resources>
+    <Setter Property="Tag" Value="{StaticResource Star.Icon.MagnifyingGlassBold}"/>
+    <Setter Property="Padding" Value="12,0,4,0"/>
+  </Style>
+
+  <!-- Пароль. shortcut: без глаза и строки Caps Lock, им нужен код; добавить, когда в Star появится C# -->
+  <Style x:Key="Star.Input.Password" TargetType="PasswordBox">
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Star.FontFamilyBody}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.BodyMediumFontSize}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextHeading}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Star.TextHeading}"/>
+    <Setter Property="SelectionBrush" Value="{DynamicResource Star.SurfaceAction}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="PasswordBox">
+          <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Border x:Name="Frame" CornerRadius="{DynamicResource Star.BorderRadiusSmall}" Background="{DynamicResource Star.SurfaceDefault}"
+                    BorderThickness="{DynamicResource Star.BorderWidthSmall}" BorderBrush="{DynamicResource Star.BorderStrong}"/>
+            <Border x:Name="Hover" Opacity="0" Margin="1" CornerRadius="{Binding CornerRadius, ElementName=Frame}" Background="{DynamicResource Star.SurfaceDefaultHover}"/>
+            <Border x:Name="Error" Visibility="Hidden" CornerRadius="{DynamicResource Star.BorderRadiusSmall}"
+                    BorderThickness="{DynamicResource Star.BorderWidthMedium}" BorderBrush="{DynamicResource Star.BorderError}"/>
+            <!-- Фокус: рамка становится 2 px поверх обычной, размер поля не меняется -->
+            <Border x:Name="Focus" Opacity="0" IsHitTestVisible="False" CornerRadius="{DynamicResource Star.BorderRadiusSmall}"
+                    BorderThickness="{DynamicResource Star.BorderWidthMedium}" BorderBrush="{DynamicResource Star.BorderFocus}"/>
+            <Grid Margin="{DynamicResource Star.BorderWidthSmall}">
+              <!-- Padding в это поле PasswordBox передаёт сам; гасим только его внутренние 2 px -->
+              <ScrollViewer x:Name="PART_ContentHost" Margin="-2,0" Focusable="False" Background="Transparent"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+            </Grid>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="MinHeight" Value="44">
+              <Setter TargetName="Focus" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusMedium}"/>
+              <Setter TargetName="Frame" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusMedium}"/>
+              <Setter TargetName="Error" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusMedium}"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.FocusOn}"/></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.FocusOff}"/></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="Validation.HasError" Value="True">
+              <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Star.BorderError}"/>
+              <Setter TargetName="Error" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Frame" Property="Background" Value="{DynamicResource Star.SurfaceDisabled}"/>
+              <Setter TargetName="Frame" Property="BorderBrush" Value="Transparent"/>
+              <Setter TargetName="Error" Property="Visibility" Value="Hidden"/>
+              <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Star.Input.Password.Small" TargetType="PasswordBox" BasedOn="{StaticResource Star.Input.Password}">
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="Padding" Value="8,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.BodySmallFontSize}"/>
+  </Style>
+
+  <Style x:Key="Star.Input.Password.Large" TargetType="PasswordBox" BasedOn="{StaticResource Star.Input.Password}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="Padding" Value="16,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.BodyLargeFontSize}"/>
+  </Style>
+</ResourceDictionary>

@@ -1,0 +1,575 @@
+<!-- Кнопка Star для WPF. Описание — button.md
+     Нужны ресурсы dist/xaml/Star.Light.xaml или Star.Dark.xaml и components/Base.xaml. Цвета идут через DynamicResource: тему можно менять на ходу
+     Ключ: Star.Button[.Neutral|.Danger][.Primary|.Text][.Small|.Large]. Без type это accent, без variant — secondary, без размера — medium
+     Заливки: Background — покой, Shape.Fill — наведение, Shape.Stroke — нажатие. Своих свойств под них у Button нет, а сменить кисть плавно WPF не умеет
+     Загрузка: AutomationProperties.ItemStatus="loading", повторное нажатие отменяет код продукта -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Плоский шаблон -->
+  <ControlTemplate x:Key="Star.Button.Template" TargetType="Button">
+    <Grid x:Name="Root" SnapsToDevicePixels="True" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+      <Border x:Name="Fill" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{TemplateBinding Background}"/>
+      <Border x:Name="Hover" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Fill}" Background="{TemplateBinding Shape.Fill}"/>
+      <Border x:Name="Press" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Fill}" Background="{TemplateBinding Shape.Stroke}"/>
+      <!-- Поле 1 px — прозрачная обводка из веба: ширина кнопки та же -->
+      <ContentPresenter x:Name="Body" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      <!-- Загрузка: кольцо без четверти цветом текста. Текст прозрачный, а не скрытый: ширина не меняется и имя кнопки остаётся -->
+      <Path x:Name="Spin" Visibility="Collapsed" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Data="M 12.95,3.05 A 7,7 0 1 0 12.95,12.95" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" RenderTransformOrigin="0.5,0.5">
+        <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
+      </Path>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <!-- Радиус small — по высоте 28: своего свойства скругления у Button нет -->
+      <Trigger Property="MinHeight" Value="28">
+        <Setter TargetName="Fill" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></Trigger.EnterActions>
+        <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOn}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.ScaleOn}"/></Trigger.EnterActions>
+        <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOff}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.ScaleOff}"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="AutomationProperties.ItemStatus" Value="loading">
+        <Setter TargetName="Body" Property="Opacity" Value="0"/>
+        <Setter TargetName="Spin" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Hover" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="Press" Property="Visibility" Value="Collapsed"/>
+        <Trigger.EnterActions>
+          <BeginStoryboard x:Name="Turn">
+            <Storyboard>
+              <!-- shortcut: оборот 0,7 с — токена длительности петли нет -->
+              <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:1" RepeatBehavior="Forever"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions><StopStoryboard BeginStoryboardName="Turn"/></Trigger.ExitActions>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <!-- Плоский шаблон для neutral: заливки полупрозрачные и друг поверх друга темнеют, поэтому слои сменяют друг друга.
+       При загрузке слой наведения остаётся: иначе под курсором кнопка была бы без заливки -->
+  <ControlTemplate x:Key="Star.Button.Template.Neutral" TargetType="Button">
+    <Grid x:Name="Root" SnapsToDevicePixels="True" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+      <Border x:Name="Rest" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{TemplateBinding Background}"/>
+      <Border x:Name="Hover" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Rest}" Background="{TemplateBinding Shape.Fill}"/>
+      <Border x:Name="Press" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Rest}" Background="{TemplateBinding Shape.Stroke}"/>
+      <!-- Поле 1 px — прозрачная обводка из веба: ширина кнопки та же -->
+      <ContentPresenter x:Name="Body" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      <!-- Загрузка: кольцо без четверти цветом текста. Текст прозрачный, а не скрытый: ширина не меняется и имя кнопки остаётся -->
+      <Path x:Name="Spin" Visibility="Collapsed" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Data="M 12.95,3.05 A 7,7 0 1 0 12.95,12.95" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" RenderTransformOrigin="0.5,0.5">
+        <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
+      </Path>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <!-- Радиус small — по высоте 28: своего свойства скругления у Button нет -->
+      <Trigger Property="MinHeight" Value="28">
+        <Setter TargetName="Rest" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+      </Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsMouseOver" Value="False"/>
+          <Condition Property="IsPressed" Value="False"/>
+        </MultiTrigger.Conditions>
+        <MultiTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.RestOn}"/></MultiTrigger.EnterActions>
+        <MultiTrigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.RestOff}"/></MultiTrigger.ExitActions>
+      </MultiTrigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsMouseOver" Value="True"/>
+          <Condition Property="IsPressed" Value="False"/>
+        </MultiTrigger.Conditions>
+        <MultiTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></MultiTrigger.EnterActions>
+        <MultiTrigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></MultiTrigger.ExitActions>
+      </MultiTrigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOn}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.ScaleOn}"/></Trigger.EnterActions>
+        <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOff}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.ScaleOff}"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="AutomationProperties.ItemStatus" Value="loading">
+        <Setter TargetName="Body" Property="Opacity" Value="0"/>
+        <Setter TargetName="Spin" Property="Visibility" Value="Visible"/>
+        <Trigger.EnterActions>
+          <BeginStoryboard x:Name="Turn">
+            <Storyboard>
+              <!-- shortcut: оборот 0,7 с — токена длительности петли нет -->
+              <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:1" RepeatBehavior="Forever"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions><StopStoryboard BeginStoryboardName="Turn"/></Trigger.ExitActions>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <!-- Плотные кнопки: тень у каждого типа своя, поэтому шаблонов три -->
+  <ControlTemplate x:Key="Star.Button.Template.Action" TargetType="Button">
+    <Grid x:Name="Root" SnapsToDevicePixels="True" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+      <!-- Тень отдельным слоем под заливкой, чтобы не мылить текст. shortcut: кромки снизу из effect/*-raised нет, WPF не рисует тень внутрь -->
+      <Border x:Name="Shadow" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{TemplateBinding Background}" Effect="{DynamicResource Star.EffectActionRaised}"/>
+      <Border x:Name="Fill" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{TemplateBinding Background}"/>
+      <Border x:Name="Hover" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Fill}" Background="{TemplateBinding Shape.Fill}"/>
+      <Border x:Name="Press" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Fill}" Background="{TemplateBinding Shape.Stroke}"/>
+      <Border x:Name="Shine" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Star.EffectHighlight}"/>
+      <!-- Поле 1 px — прозрачная обводка из веба: ширина кнопки та же -->
+      <ContentPresenter x:Name="Body" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      <!-- Загрузка: кольцо без четверти цветом текста. Текст прозрачный, а не скрытый: ширина не меняется и имя кнопки остаётся -->
+      <Path x:Name="Spin" Visibility="Collapsed" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Data="M 12.95,3.05 A 7,7 0 1 0 12.95,12.95" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" RenderTransformOrigin="0.5,0.5">
+        <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
+      </Path>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <!-- Радиус small — по высоте 28: своего свойства скругления у Button нет -->
+      <Trigger Property="MinHeight" Value="28">
+        <Setter TargetName="Shadow" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+        <Setter TargetName="Fill" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+        <Setter TargetName="Shine" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></Trigger.EnterActions>
+        <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOn}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.ScaleOn}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.SinkOn}"/></Trigger.EnterActions>
+        <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOff}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.ScaleOff}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.SinkOff}"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="AutomationProperties.ItemStatus" Value="loading">
+        <Setter TargetName="Body" Property="Opacity" Value="0"/>
+        <Setter TargetName="Spin" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Hover" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="Press" Property="Visibility" Value="Collapsed"/>
+        <Trigger.EnterActions>
+          <BeginStoryboard x:Name="Turn">
+            <Storyboard>
+              <!-- shortcut: оборот 0,7 с — токена длительности петли нет -->
+              <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:1" RepeatBehavior="Forever"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions><StopStoryboard BeginStoryboardName="Turn"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Shadow" Property="Effect" Value="{x:Null}"/>
+        <Setter TargetName="Shine" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <ControlTemplate x:Key="Star.Button.Template.Danger" TargetType="Button">
+    <Grid x:Name="Root" SnapsToDevicePixels="True" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+      <!-- Тень отдельным слоем под заливкой, чтобы не мылить текст. shortcut: кромки снизу из effect/*-raised нет, WPF не рисует тень внутрь -->
+      <Border x:Name="Shadow" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{TemplateBinding Background}" Effect="{DynamicResource Star.EffectDangerRaised}"/>
+      <Border x:Name="Fill" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{TemplateBinding Background}"/>
+      <Border x:Name="Hover" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Fill}" Background="{TemplateBinding Shape.Fill}"/>
+      <Border x:Name="Press" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Fill}" Background="{TemplateBinding Shape.Stroke}"/>
+      <Border x:Name="Shine" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Star.EffectHighlight}"/>
+      <!-- Поле 1 px — прозрачная обводка из веба: ширина кнопки та же -->
+      <ContentPresenter x:Name="Body" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      <!-- Загрузка: кольцо без четверти цветом текста. Текст прозрачный, а не скрытый: ширина не меняется и имя кнопки остаётся -->
+      <Path x:Name="Spin" Visibility="Collapsed" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Data="M 12.95,3.05 A 7,7 0 1 0 12.95,12.95" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" RenderTransformOrigin="0.5,0.5">
+        <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
+      </Path>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <!-- Радиус small — по высоте 28: своего свойства скругления у Button нет -->
+      <Trigger Property="MinHeight" Value="28">
+        <Setter TargetName="Shadow" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+        <Setter TargetName="Fill" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+        <Setter TargetName="Shine" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></Trigger.EnterActions>
+        <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOn}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.ScaleOn}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.SinkOn}"/></Trigger.EnterActions>
+        <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOff}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.ScaleOff}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.SinkOff}"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="AutomationProperties.ItemStatus" Value="loading">
+        <Setter TargetName="Body" Property="Opacity" Value="0"/>
+        <Setter TargetName="Spin" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Hover" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="Press" Property="Visibility" Value="Collapsed"/>
+        <Trigger.EnterActions>
+          <BeginStoryboard x:Name="Turn">
+            <Storyboard>
+              <!-- shortcut: оборот 0,7 с — токена длительности петли нет -->
+              <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:1" RepeatBehavior="Forever"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions><StopStoryboard BeginStoryboardName="Turn"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Shadow" Property="Effect" Value="{x:Null}"/>
+        <Setter TargetName="Shine" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <ControlTemplate x:Key="Star.Button.Template.Inverse" TargetType="Button">
+    <Grid x:Name="Root" SnapsToDevicePixels="True" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+      <!-- Тень отдельным слоем под заливкой, чтобы не мылить текст. shortcut: кромки снизу из effect/*-raised нет, WPF не рисует тень внутрь -->
+      <Border x:Name="Shadow" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{TemplateBinding Background}" Effect="{DynamicResource Star.EffectInverseRaised}"/>
+      <Border x:Name="Fill" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{TemplateBinding Background}"/>
+      <Border x:Name="Hover" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Fill}" Background="{TemplateBinding Shape.Fill}"/>
+      <Border x:Name="Press" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Fill}" Background="{TemplateBinding Shape.Stroke}"/>
+      <Border x:Name="Shine" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Star.EffectHighlight}"/>
+      <!-- Поле 1 px — прозрачная обводка из веба: ширина кнопки та же -->
+      <ContentPresenter x:Name="Body" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      <!-- Загрузка: кольцо без четверти цветом текста. Текст прозрачный, а не скрытый: ширина не меняется и имя кнопки остаётся -->
+      <Path x:Name="Spin" Visibility="Collapsed" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Data="M 12.95,3.05 A 7,7 0 1 0 12.95,12.95" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" RenderTransformOrigin="0.5,0.5">
+        <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
+      </Path>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <!-- Радиус small — по высоте 28: своего свойства скругления у Button нет -->
+      <Trigger Property="MinHeight" Value="28">
+        <Setter TargetName="Shadow" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+        <Setter TargetName="Fill" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+        <Setter TargetName="Shine" Property="CornerRadius" Value="{DynamicResource Star.BorderRadiusSmall}"/>
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></Trigger.EnterActions>
+        <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOn}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.ScaleOn}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.SinkOn}"/></Trigger.EnterActions>
+        <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOff}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.ScaleOff}"/><BeginStoryboard Storyboard="{StaticResource Star.Motion.SinkOff}"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="AutomationProperties.ItemStatus" Value="loading">
+        <Setter TargetName="Body" Property="Opacity" Value="0"/>
+        <Setter TargetName="Spin" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Hover" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="Press" Property="Visibility" Value="Collapsed"/>
+        <Trigger.EnterActions>
+          <BeginStoryboard x:Name="Turn">
+            <Storyboard>
+              <!-- shortcut: оборот 0,7 с — токена длительности петли нет -->
+              <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:1" RepeatBehavior="Forever"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions><StopStoryboard BeginStoryboardName="Turn"/></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Shadow" Property="Effect" Value="{x:Null}"/>
+        <Setter TargetName="Shine" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <!-- accent secondary, вид по умолчанию: бледная заливка тона акцента -->
+  <Style x:Key="Star.Button" TargetType="Button">
+    <!-- По умолчанию WPF растягивает кнопку на высоту ряда: small рядом с medium стала бы выше -->
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="MinWidth" Value="64"/>
+    <Setter Property="Padding" Value="16,0"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Star.FontFamilyBody}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelMediumFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelMediumFontWeight}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual}"/>
+    <Setter Property="Background" Value="{DynamicResource Star.SurfaceActionSubtle}"/>
+    <Setter Property="Shape.Fill" Value="{DynamicResource Star.SurfaceActionSubtleHover}"/>
+    <Setter Property="Shape.Stroke" Value="{DynamicResource Star.SurfaceActionSubtlePressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextOnActionSubtle}"/>
+    <Setter Property="Template" Value="{StaticResource Star.Button.Template}"/>
+    <Style.Triggers>
+      <Trigger Property="AutomationProperties.ItemStatus" Value="loading">
+        <Setter Property="Cursor" Value="AppStarting"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Star.SurfaceDisabled}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Button.Small" TargetType="Button" BasedOn="{StaticResource Star.Button}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Small}"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelSmallFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelSmallFontWeight}"/>
+  </Style>
+  <Style x:Key="Star.Button.Large" TargetType="Button" BasedOn="{StaticResource Star.Button}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="MinWidth" Value="80"/>
+    <Setter Property="Padding" Value="20,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelLargeFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelLargeFontWeight}"/>
+  </Style>
+
+  <!-- accent primary: плотная заливка с объёмом. На экране одна -->
+  <Style x:Key="Star.Button.Primary" TargetType="Button" BasedOn="{StaticResource Star.Button}">
+    <Setter Property="Background" Value="{DynamicResource Star.SurfaceAction}"/>
+    <Setter Property="Shape.Fill" Value="{DynamicResource Star.SurfaceActionHover}"/>
+    <Setter Property="Shape.Stroke" Value="{DynamicResource Star.SurfaceActionPressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextOnAction}"/>
+    <Setter Property="Template" Value="{StaticResource Star.Button.Template.Action}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Star.SurfaceDisabled}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Button.Primary.Small" TargetType="Button" BasedOn="{StaticResource Star.Button.Primary}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Small}"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelSmallFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelSmallFontWeight}"/>
+  </Style>
+  <Style x:Key="Star.Button.Primary.Large" TargetType="Button" BasedOn="{StaticResource Star.Button.Primary}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="MinWidth" Value="80"/>
+    <Setter Property="Padding" Value="20,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelLargeFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelLargeFontWeight}"/>
+  </Style>
+
+  <!-- accent text: без заливки -->
+  <Style x:Key="Star.Button.Text" TargetType="Button" BasedOn="{StaticResource Star.Button}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Shape.Fill" Value="{DynamicResource Star.SurfaceActionSubtle}"/>
+    <Setter Property="Shape.Stroke" Value="{DynamicResource Star.SurfaceActionSubtleHover}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextOnActionSubtle}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Button.Text.Small" TargetType="Button" BasedOn="{StaticResource Star.Button.Text}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Small}"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelSmallFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelSmallFontWeight}"/>
+  </Style>
+  <Style x:Key="Star.Button.Text.Large" TargetType="Button" BasedOn="{StaticResource Star.Button.Text}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="MinWidth" Value="80"/>
+    <Setter Property="Padding" Value="20,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelLargeFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelLargeFontWeight}"/>
+  </Style>
+
+  <!-- neutral secondary -->
+  <Style x:Key="Star.Button.Neutral" TargetType="Button" BasedOn="{StaticResource Star.Button}">
+    <Setter Property="Background" Value="{DynamicResource Star.SurfaceNeutral}"/>
+    <Setter Property="Shape.Fill" Value="{DynamicResource Star.SurfaceNeutralHover}"/>
+    <Setter Property="Shape.Stroke" Value="{DynamicResource Star.SurfaceNeutralPressed}"/>
+    <Setter Property="Template" Value="{StaticResource Star.Button.Template.Neutral}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextHeading}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Star.SurfaceDisabled}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Button.Neutral.Small" TargetType="Button" BasedOn="{StaticResource Star.Button.Neutral}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Small}"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelSmallFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelSmallFontWeight}"/>
+  </Style>
+  <Style x:Key="Star.Button.Neutral.Large" TargetType="Button" BasedOn="{StaticResource Star.Button.Neutral}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="MinWidth" Value="80"/>
+    <Setter Property="Padding" Value="20,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelLargeFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelLargeFontWeight}"/>
+  </Style>
+
+  <!-- neutral primary: обратные цвета темы -->
+  <Style x:Key="Star.Button.Neutral.Primary" TargetType="Button" BasedOn="{StaticResource Star.Button}">
+    <Setter Property="Background" Value="{DynamicResource Star.SurfaceInverse}"/>
+    <Setter Property="Shape.Fill" Value="{DynamicResource Star.SurfaceInverseHover}"/>
+    <Setter Property="Shape.Stroke" Value="{DynamicResource Star.SurfaceInversePressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextOnInverse}"/>
+    <Setter Property="Template" Value="{StaticResource Star.Button.Template.Inverse}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Star.SurfaceDisabled}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Button.Neutral.Primary.Small" TargetType="Button" BasedOn="{StaticResource Star.Button.Neutral.Primary}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Small}"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelSmallFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelSmallFontWeight}"/>
+  </Style>
+  <Style x:Key="Star.Button.Neutral.Primary.Large" TargetType="Button" BasedOn="{StaticResource Star.Button.Neutral.Primary}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="MinWidth" Value="80"/>
+    <Setter Property="Padding" Value="20,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelLargeFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelLargeFontWeight}"/>
+  </Style>
+
+  <!-- neutral text: «Отмена» и закрытие -->
+  <Style x:Key="Star.Button.Neutral.Text" TargetType="Button" BasedOn="{StaticResource Star.Button}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Shape.Fill" Value="{DynamicResource Star.SurfaceNeutral}"/>
+    <Setter Property="Shape.Stroke" Value="{DynamicResource Star.SurfaceNeutralHover}"/>
+    <Setter Property="Template" Value="{StaticResource Star.Button.Template.Neutral}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextHeading}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Button.Neutral.Text.Small" TargetType="Button" BasedOn="{StaticResource Star.Button.Neutral.Text}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Small}"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelSmallFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelSmallFontWeight}"/>
+  </Style>
+  <Style x:Key="Star.Button.Neutral.Text.Large" TargetType="Button" BasedOn="{StaticResource Star.Button.Neutral.Text}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="MinWidth" Value="80"/>
+    <Setter Property="Padding" Value="20,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelLargeFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelLargeFontWeight}"/>
+  </Style>
+
+  <!-- danger secondary -->
+  <Style x:Key="Star.Button.Danger" TargetType="Button" BasedOn="{StaticResource Star.Button}">
+    <Setter Property="Background" Value="{DynamicResource Star.SurfaceDangerSubtle}"/>
+    <Setter Property="Shape.Fill" Value="{DynamicResource Star.SurfaceDangerSubtleHover}"/>
+    <Setter Property="Shape.Stroke" Value="{DynamicResource Star.SurfaceDangerSubtlePressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextOnDangerSubtle}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Star.SurfaceDisabled}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Button.Danger.Small" TargetType="Button" BasedOn="{StaticResource Star.Button.Danger}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Small}"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelSmallFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelSmallFontWeight}"/>
+  </Style>
+  <Style x:Key="Star.Button.Danger.Large" TargetType="Button" BasedOn="{StaticResource Star.Button.Danger}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="MinWidth" Value="80"/>
+    <Setter Property="Padding" Value="20,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelLargeFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelLargeFontWeight}"/>
+  </Style>
+
+  <!-- danger primary: только подтверждение необратимого -->
+  <Style x:Key="Star.Button.Danger.Primary" TargetType="Button" BasedOn="{StaticResource Star.Button}">
+    <Setter Property="Background" Value="{DynamicResource Star.SurfaceDanger}"/>
+    <Setter Property="Shape.Fill" Value="{DynamicResource Star.SurfaceDangerHover}"/>
+    <Setter Property="Shape.Stroke" Value="{DynamicResource Star.SurfaceDangerPressed}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextOnDanger}"/>
+    <Setter Property="Template" Value="{StaticResource Star.Button.Template.Danger}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Star.SurfaceDisabled}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Button.Danger.Primary.Small" TargetType="Button" BasedOn="{StaticResource Star.Button.Danger.Primary}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Small}"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelSmallFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelSmallFontWeight}"/>
+  </Style>
+  <Style x:Key="Star.Button.Danger.Primary.Large" TargetType="Button" BasedOn="{StaticResource Star.Button.Danger.Primary}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="MinWidth" Value="80"/>
+    <Setter Property="Padding" Value="20,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelLargeFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelLargeFontWeight}"/>
+  </Style>
+
+  <!-- danger text -->
+  <Style x:Key="Star.Button.Danger.Text" TargetType="Button" BasedOn="{StaticResource Star.Button}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Shape.Fill" Value="{DynamicResource Star.SurfaceDangerSubtle}"/>
+    <Setter Property="Shape.Stroke" Value="{DynamicResource Star.SurfaceDangerSubtleHover}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextOnDangerSubtle}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Button.Danger.Text.Small" TargetType="Button" BasedOn="{StaticResource Star.Button.Danger.Text}">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Small}"/>
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelSmallFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelSmallFontWeight}"/>
+  </Style>
+  <Style x:Key="Star.Button.Danger.Text.Large" TargetType="Button" BasedOn="{StaticResource Star.Button.Danger.Text}">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="MinWidth" Value="80"/>
+    <Setter Property="Padding" Value="20,0"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.LabelLargeFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.LabelLargeFontWeight}"/>
+  </Style>
+
+  <!-- Кнопка с одной иконкой: neutral text, квадрат по высоте. Имя — AutomationProperties.Name, подсказка — ToolTip -->
+  <Style x:Key="Star.Button.Icon" TargetType="Button" BasedOn="{StaticResource Star.Button.Neutral.Text}">
+    <Setter Property="Width" Value="36"/>
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+  <Style x:Key="Star.Button.Icon.Small" TargetType="Button" BasedOn="{StaticResource Star.Button.Neutral.Text.Small}">
+    <Setter Property="Width" Value="28"/>
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+  <Style x:Key="Star.Button.Icon.Large" TargetType="Button" BasedOn="{StaticResource Star.Button.Neutral.Text.Large}">
+    <Setter Property="Width" Value="44"/>
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+
+  <!-- Иконка слева от текста: со стороны иконки поле на 4 меньше, до текста 8. У large иконка 20 -->
+  <Style x:Key="Star.Button.IconStart" TargetType="ContentControl" BasedOn="{StaticResource Star.Icon}">
+    <Setter Property="Margin" Value="-4,0,8,0"/>
+  </Style>
+  <Style x:Key="Star.Button.IconStart.Large" TargetType="ContentControl" BasedOn="{StaticResource Star.Button.IconStart}">
+    <Setter Property="Width" Value="20"/>
+    <Setter Property="Height" Value="20"/>
+  </Style>
+</ResourceDictionary>

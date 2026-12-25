@@ -33,7 +33,16 @@ public static class GameSources
 public sealed class GameRecord : Observable
 {
     public string Id { get; set; } = "";
-    public string Name { get; set => Set(ref field, value); } = "";
+    public string Name
+    {
+        get;
+        set
+        {
+            if (!Set(ref field, value)) return;
+            Raise(nameof(SwitchName));
+            Raise(nameof(ActionsName));
+        }
+    } = "";
     public string Source { get; set; } = "";
     public string? StoreId { get; set; }
     public string? InstallDir { get; set => Set(ref field, value); }
@@ -51,14 +60,23 @@ public sealed class GameRecord : Observable
     public bool HoldUntilHdr
     {
         get;
-        set { if (Set(ref field, value)) Raise(nameof(HoldUi)); }
+        set
+        {
+            if (!Set(ref field, value)) return;
+            Raise(nameof(HoldUi));
+            Raise(nameof(RunText));
+        }
     }
 
     /// <summary>Switch the monitor to the saved picture mode (e.g. with local dimming) while the game runs.</summary>
     public bool MonitorMode
     {
         get;
-        set { if (Set(ref field, value)) Raise(nameof(MonitorModeUi)); }
+        set
+        {
+            if (!Set(ref field, value)) return;
+            Raise(nameof(MonitorModeUi));
+        }
     }
 
     public bool Missing
@@ -90,10 +108,18 @@ public sealed class GameRecord : Observable
     public DateTime? HdrCheckedAt
     {
         get;
-        set { if (Set(ref field, value)) Raise(nameof(HdrTooltip)); }
+        set
+        {
+            if (!Set(ref field, value)) return;
+            Raise(nameof(HdrTooltip));
+            Raise(nameof(HdrText));
+        }
     }
 
     // ---- For the UI ----
+
+    /// <summary>The table cells are named after the row object for screen readers.</summary>
+    public override string ToString() => Name;
 
     /// <summary>Raised when the user changes flags in the table.</summary>
     public static event Action<GameRecord>? UserChanged;
@@ -141,8 +167,26 @@ public sealed class GameRecord : Observable
         HdrSupport.Yes => Loc.T("Есть", "Yes"),
         HdrSupport.Maybe => Loc.T("Возможно", "Maybe"),
         HdrSupport.No => Loc.T("Нет", "No"),
-        _ => Loc.T("Неизвестно", "Unknown"),
+        _ => HdrCheckedAt == null ? Loc.T("Не проверено", "Not checked") : Loc.T("Неизвестно", "Unknown"),
     };
+
+    /// <summary>Why the game has this status, in one line: the row menu shows it without hovering.</summary>
+    [JsonIgnore]
+    public string HdrReason => Hdr switch
+    {
+        HdrSupport.Yes => Loc.T($"HDR подтверждён: {HdrSources}", $"HDR confirmed: {HdrSources}"),
+        HdrSupport.No => Loc.T("По данным PCGamingWiki игра не поддерживает HDR", "PCGamingWiki says the game does not support HDR"),
+        HdrSupport.Maybe when PcgwValue == "hackable" => Loc.T("HDR можно включить сторонним модом", "HDR can be added with a third-party mod"),
+        HdrSupport.Maybe => Loc.T("HDR упоминается в файлах игры, но не подтверждён", "The game files mention HDR, not confirmed"),
+        _ => HdrCheckedAt == null ? Loc.T("Игру ещё не проверяли", "Not checked yet") : Loc.T("Нет данных о поддержке HDR", "No data on HDR support"),
+    };
+
+    /// <summary>Special launch option of the game, under the HDR status.</summary>
+    [JsonIgnore] public string RunText => HoldUntilHdr ? Loc.T("Ждёт HDR", "Waits for HDR") : "";
+
+    [JsonIgnore] public string SwitchName => Loc.T($"Авто-HDR: {Name}", $"Auto HDR: {Name}");
+    [JsonIgnore] public string ModeSwitchName => Loc.T($"Режим монитора: {Name}", $"Monitor mode: {Name}");
+    [JsonIgnore] public string ActionsName => Loc.T($"Действия: {Name}", $"Actions: {Name}");
 
     [JsonIgnore]
     public int HdrSortKey => Hdr switch

@@ -1,0 +1,40 @@
+<UserControl x:Class="AutoHdr.UI.Views.LogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:AutoHdr.UI">
+    <DockPanel Margin="24,0,24,24">
+        <DockPanel DockPanel.Dock="Top" MinHeight="36" Margin="0,0,0,16">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Star.Button.Neutral}" Margin="12,0,0,0" VerticalAlignment="Center"
+                    Content="{ui:Tr 'Открыть файл', 'Open file'}" Click="OpenLogFile_Click" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource Star.Button.Neutral}" VerticalAlignment="Center"
+                    Content="{ui:Tr 'Очистить окно', 'Clear'}" Click="Clear_Click" />
+            <TextBlock Style="{StaticResource Star.Text.H3}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1"
+                       Text="{ui:Tr 'Журнал', 'Log'}" />
+        </DockPanel>
+        <!-- Own template: Star.Input has a frame and no panel look -->
+        <TextBox x:Name="JournalBox" IsReadOnly="True" AcceptsReturn="True" Padding="12" FocusVisualStyle="{x:Null}"
+                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                 FontFamily="{DynamicResource Star.FontFamilyMono}" FontSize="{DynamicResource Star.MonoFontSize}"
+                 FontWeight="{DynamicResource Star.MonoFontWeight}" TextBlock.LineHeight="{DynamicResource Star.MonoLineHeight}"
+                 TextBlock.LineStackingStrategy="BlockLineHeight" Foreground="{DynamicResource Star.TextBody}"
+                 SelectionBrush="{DynamicResource Star.SurfaceAction}" AutomationProperties.Name="{ui:Tr 'Журнал', 'Log'}">
+            <TextBox.Template>
+                <ControlTemplate TargetType="TextBox">
+                    <Grid>
+                        <Border CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{DynamicResource Star.SurfaceDefaultSecondary}" />
+                        <!-- 4 keeps the scrollbars inside the rounded corners; with Padding the text sits at 16 -->
+                        <Border x:Name="Focus" Opacity="0" IsHitTestVisible="False" CornerRadius="{DynamicResource Star.BorderRadiusMedium}"
+                                BorderThickness="{DynamicResource Star.BorderWidthMedium}" BorderBrush="{DynamicResource Star.BorderFocus}" />
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="4" Focusable="False" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.FocusOn}" /></Trigger.EnterActions>
+                            <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.FocusOff}" /></Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </TextBox.Template>
+        </TextBox>
+    </DockPanel>
+</UserControl>

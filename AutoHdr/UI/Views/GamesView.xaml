@@ -1,0 +1,221 @@
+<UserControl x:Class="AutoHdr.UI.Views.GamesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:AutoHdr.UI">
+    <UserControl.Resources>
+        <Style x:Key="Row" TargetType="DataGridRow" BasedOn="{StaticResource Star.TableRow}">
+            <Setter Property="MinHeight" Value="52" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        </Style>
+        <Style x:Key="Name" TargetType="TextBlock" BasedOn="{StaticResource Star.TableRow.Title}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Missing}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Star.TextCaption}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StatusIcon" TargetType="ContentControl" BasedOn="{StaticResource Star.Icon}">
+            <Setter Property="Content" Value="{StaticResource Star.Icon.CircleDashedBold}" />
+            <Setter Property="Foreground" Value="{DynamicResource Star.IconDefault}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Hdr}" Value="Yes">
+                    <Setter Property="Content" Value="{StaticResource Star.Icon.CheckCircleFill}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Star.IconSuccess}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Hdr}" Value="Maybe">
+                    <Setter Property="Content" Value="{StaticResource Star.Icon.QuestionFill}" />
+                    <Setter Property="Foreground" Value="{DynamicResource Star.IconWarning}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Hdr}" Value="No">
+                    <Setter Property="Content" Value="{StaticResource Star.Icon.MinusCircleFill}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="16" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="24,0" MinHeight="36">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="168*" />
+                <ColumnDefinition Width="200*" MinWidth="120" MaxWidth="200" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource Star.Text.H3}" Text="{ui:Tr 'Игры', 'Games'}" VerticalAlignment="Center" />
+            <TextBlock x:Name="CountText" Grid.Column="1" Style="{StaticResource Star.Text.BodySmall}" Foreground="{DynamicResource Star.TextCaption}"
+                       Margin="12,4,0,0" MaxHeight="32" VerticalAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" ToolTipOpening="TrimmedTip_Opening">
+                <TextBlock.ToolTip>
+                    <ToolTip Style="{StaticResource Star.ToolTip}" Content="{Binding PlacementTarget.Text, RelativeSource={RelativeSource Self}}" />
+                </TextBlock.ToolTip>
+            </TextBlock>
+            <TextBox x:Name="SearchBox" Grid.Column="2" Margin="8,0,0,0" Style="{StaticResource Star.Input.Search}" Padding="8,0,0,0" VerticalAlignment="Center"
+                     TextChanged="Search_Changed" ButtonBase.Click="SearchClear_Click" PreviewKeyDown="Search_KeyDown"
+                     AutomationProperties.Name="{ui:Tr 'Поиск по играм', 'Search games'}" AutomationProperties.HelpText="{ui:Tr 'Поиск', 'Search'}" />
+            <ComboBox x:Name="FilterBox" Grid.Column="3" Margin="8,0,0,0" Style="{StaticResource Star.Select}" SelectedIndex="0"
+                      SelectionChanged="Filter_Changed" AutomationProperties.Name="{ui:Tr 'Какие игры показать', 'Which games to show'}">
+                <ComboBoxItem Content="{ui:Tr 'Все игры', 'All games'}" />
+                <ComboBoxItem Content="{ui:Tr 'С авто-HDR', 'With auto HDR'}" />
+                <ComboBoxItem Content="{ui:Tr 'HDR: есть', 'HDR: yes'}" />
+                <ComboBoxItem Content="{ui:Tr 'HDR: возможно', 'HDR: maybe'}" />
+                <ComboBoxItem Content="{ui:Tr 'HDR: нет', 'HDR: no'}" />
+                <ComboBoxItem Content="{ui:Tr 'Не проверены', 'Not checked'}" />
+                <ComboBoxItem Content="{ui:Tr 'Не установлены', 'Not installed'}" />
+            </ComboBox>
+            <Button x:Name="AddButton" Grid.Column="4" Margin="8,0,0,0" Padding="16,0,12,0" Style="{StaticResource Star.Button.Primary}" Click="Add_Click"
+                    AutomationProperties.Name="{ui:Tr 'Добавить игру', 'Add game'}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{ui:Tr 'Добавить игру', 'Add game'}" VerticalAlignment="Center" />
+                    <ContentControl Style="{StaticResource Star.Icon}" Content="{StaticResource Star.Icon.CaretDownBold}" Margin="8,0,0,0" />
+                </StackPanel>
+                <Button.ContextMenu>
+                    <ContextMenu Style="{DynamicResource Star.Menu}">
+                        <MenuItem Header="{ui:Tr 'Найти игры на компьютере', 'Find games on this PC'}"
+                                  Tag="{ui:Tr 'По библиотекам установленных лаунчеров', 'In the libraries of installed launchers'}" Click="Scan_Click" />
+                        <MenuItem Header="{ui:Tr 'Выбрать файл игры…', 'Choose a game file…'}" Click="AddExe_Click" />
+                        <MenuItem Header="{ui:Tr 'Выбрать папку с играми…', 'Choose a games folder…'}" Click="AddFolder_Click" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+        </Grid>
+
+        <!-- Lies in the gap under the header: appearing does not move the rows -->
+        <ProgressBar Grid.Row="1" Style="{StaticResource Star.Progress}" Margin="24,8,24,4" Maximum="1"
+                     ui:Motion.Value="{Binding Progress}" IsIndeterminate="{Binding Indeterminate}"
+                     ui:Motion.Shown="{Binding IsBusy}"
+                     AutomationProperties.Name="{ui:Tr 'Проверка игр', 'Checking games'}" />
+
+        <!-- 12, not 24: the cell padding lines the text up with the title. The scrollbar keeps its 12 px on the right even when idle -->
+        <DataGrid x:Name="GamesGrid" Grid.Row="2" Margin="12,0,0,0" Style="{StaticResource Star.Table}" RowStyle="{StaticResource Row}"
+                  AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                  CanUserResizeRows="False" CanUserResizeColumns="False" CanUserReorderColumns="False"
+                  SelectionMode="Extended" SelectionUnit="FullRow" IsSynchronizedWithCurrentItem="False" EnableRowVirtualization="True"
+                  VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled"
+                  MouseDoubleClick="Grid_DoubleClick" PreviewKeyDown="Grid_KeyDown" ContextMenuOpening="Grid_ContextMenuOpening">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn x:Name="NameColumn" Header="{ui:Tr 'Игра', 'Game'}" Width="3*" SortMemberPath="Name">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,8">
+                                <TextBlock Style="{StaticResource Name}" Text="{Binding Name}" ToolTipOpening="TrimmedTip_Opening">
+                                    <TextBlock.ToolTip>
+                                        <ToolTip Style="{StaticResource Star.ToolTip}" Content="{Binding Name}" />
+                                    </TextBlock.ToolTip>
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource Star.TableRow.Caption}" Text="{Binding SourceText}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn x:Name="HdrColumn" Header="{ui:Tr 'Поддержка HDR', 'HDR support'}" Width="2*" MinWidth="152" MaxWidth="248" SortMemberPath="HdrSortKey">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,8">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Background="Transparent" ToolTipService.ShowDuration="30000">
+                                    <StackPanel.ToolTip>
+                                        <ToolTip Style="{StaticResource Star.ToolTip}" Content="{Binding HdrTooltip}" />
+                                    </StackPanel.ToolTip>
+                                    <ContentControl Style="{StaticResource StatusIcon}" Margin="0,0,8,0" />
+                                    <TextBlock Style="{StaticResource Star.Text.BodyMedium}" Text="{Binding HdrText}" />
+                                </StackPanel>
+                                <TextBlock x:Name="Note" Style="{StaticResource Star.TableRow.Caption}" TextWrapping="Wrap" Margin="24,0,0,0" Text="{Binding RunText}" />
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding RunText}" Value="">
+                                    <Setter TargetName="Note" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn x:Name="AutoColumn" Header="{ui:Tr 'Авто-HDR', 'Auto HDR'}" Width="92" SortMemberPath="Enabled">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox Style="{StaticResource Star.Switch}" HorizontalAlignment="Center" MinWidth="0"
+                                      IsChecked="{Binding EnabledUi, UpdateSourceTrigger=PropertyChanged}"
+                                      AutomationProperties.Name="{Binding SwitchName}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <!-- Shown once a game mode is set up for some display, see MonitorModeAvailable -->
+                <DataGridTemplateColumn x:Name="ModeColumn" Header="{ui:Tr 'Режим монитора', 'Monitor mode'}" Width="144" SortMemberPath="MonitorMode" Visibility="Collapsed">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <CheckBox Style="{StaticResource Star.Switch}" HorizontalAlignment="Center" MinWidth="0"
+                                      IsChecked="{Binding MonitorModeUi, UpdateSourceTrigger=PropertyChanged}"
+                                      AutomationProperties.Name="{Binding ModeSwitchName}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn x:Name="ActionsColumn" Width="48" CanUserSort="False">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource Star.Button.Icon.Small}" HorizontalAlignment="Right"
+                                    AutomationProperties.Name="{Binding ActionsName}" Click="RowMenu_Click">
+                                <ContentControl Style="{StaticResource Star.Icon}" Content="{StaticResource Star.Icon.DotsThreeBold}" />
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+            <DataGrid.ContextMenu>
+                <ContextMenu x:Name="RowMenu" Style="{DynamicResource Star.Menu}">
+                    <MenuItem x:Name="HoldItem" Style="{DynamicResource Star.Menu.Item.Switch}" Click="Hold_Click"
+                              Header="{ui:Tr 'Ждать HDR при запуске', 'Wait for HDR at launch'}"
+                              Tag="{ui:Tr 'Для игр, которые проверяют HDR в первые секунды. Для онлайн-игр с античитом это рискованно', 'For games that check for HDR in the first seconds. Risky for online games with anti-cheat'}" />
+                    <Separator />
+                    <MenuItem x:Name="FolderItem" Header="{ui:Tr 'Открыть папку', 'Open folder'}" Click="OpenFolder_Click" />
+                    <MenuItem Click="OpenPcgw_Click" AutomationProperties.Name="{ui:Tr 'Открыть на PCGamingWiki, в браузере', 'Open on PCGamingWiki, in the browser'}">
+                        <MenuItem.Header>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{ui:Tr 'Открыть на PCGamingWiki', 'Open on PCGamingWiki'}" />
+                                <ContentControl Style="{StaticResource Star.Icon}" Content="{StaticResource Star.Icon.ArrowSquareOutBold}" Margin="8,0,0,0" />
+                            </StackPanel>
+                        </MenuItem.Header>
+                    </MenuItem>
+                    <MenuItem x:Name="RecheckItem" Header="{ui:Tr 'Проверить HDR заново', 'Recheck HDR'}" Click="RecheckSelected_Click" />
+                    <MenuItem x:Name="ResetItem" Header="{ui:Tr 'Сбросить ручную настройку авто-HDR', 'Reset manual auto HDR choice'}" Click="ResetOverride_Click" />
+                    <Separator />
+                    <MenuItem Style="{DynamicResource Star.Menu.Item.Danger}" Header="{ui:Tr 'Убрать из списка', 'Remove from list'}" Click="Remove_Click" />
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+        </DataGrid>
+
+        <!-- Pictures of the removed rows fade here: Motion.Rows -->
+        <Canvas x:Name="Ghosts" Grid.Row="2" ClipToBounds="True" IsHitTestVisible="False" />
+
+        <HeaderedContentControl x:Name="NoGames" Grid.Row="2" Style="{StaticResource Star.Empty}" VerticalAlignment="Center" ui:Motion.Shown="False">
+            <StackPanel x:Name="NoGamesParts">
+                <Image Source="{DynamicResource Mascot.Asleep}" Width="44" Height="44" Margin="0,0,0,8" Opacity="0.7" />
+                <TextBlock Style="{StaticResource Star.Empty.Title}" Text="{ui:Tr 'Игр пока нет', 'No games yet'}" />
+                <TextBlock Style="{StaticResource Star.Empty.Text}" Text="{ui:Tr 'Найдите игры в библиотеках или добавьте их вручную', 'Find games in your libraries or add them manually'}" />
+                <WrapPanel Style="{StaticResource Star.Empty.Actions}">
+                    <Button Style="{StaticResource Star.Button.Primary}" Content="{ui:Tr 'Найти игры', 'Find games'}" Click="Scan_Click" />
+                </WrapPanel>
+            </StackPanel>
+        </HeaderedContentControl>
+        <HeaderedContentControl x:Name="NothingFound" Grid.Row="2" Style="{StaticResource Star.Empty}" VerticalAlignment="Center" ui:Motion.Shown="False">
+            <StackPanel>
+                <Image Source="{DynamicResource Mascot.Asleep}" Width="44" Height="44" Margin="0,0,0,8" Opacity="0.7" />
+                <TextBlock Style="{StaticResource Star.Empty.Title}" Text="{ui:Tr 'Таких игр нет', 'No such games'}" />
+                <TextBlock Style="{StaticResource Star.Empty.Text}" Text="{ui:Tr 'Измените запрос или фильтр', 'Change the search or the filter'}" />
+                <WrapPanel Style="{StaticResource Star.Empty.Actions}">
+                    <Button Style="{StaticResource Star.Button}" Content="{ui:Tr 'Сбросить поиск и фильтр', 'Reset search and filter'}" Click="Reset_Click" />
+                </WrapPanel>
+            </StackPanel>
+        </HeaderedContentControl>
+
+        <ContentControl x:Name="Toast" Grid.Row="2" Style="{StaticResource Star.Toast}" VerticalAlignment="Bottom" Margin="24,0,24,20"
+                        ui:Motion.ToastShown="False" MouseEnter="Toast_Hold" MouseLeave="Toast_Hold" IsKeyboardFocusWithinChanged="Toast_FocusChanged">
+            <ContentControl.Tag>
+                <Button Style="{StaticResource Star.Button.Small}" Content="{ui:Tr 'Вернуть', 'Undo'}" Click="Undo_Click" />
+            </ContentControl.Tag>
+        </ContentControl>
+    </Grid>
+</UserControl>

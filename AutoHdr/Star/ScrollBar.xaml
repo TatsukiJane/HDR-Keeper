@@ -1,0 +1,198 @@
+<!-- Полоса прокрутки Star для WPF. Описание — scrollbar.md
+     Нужны ресурсы dist/xaml/Star.Light.xaml или Star.Dark.xaml. Стиль без ключа в конце файла ставится на все полосы продукта сам
+     Вид задал автор 2026-12-10: без фона, ширина 12, бегунок полоской 4 по центру, стрелки на концах; цвет 12 %, под курсором 40 %, при нажатии 48 % -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- Бегунок: цвет заголовка с долей 12 %. В светлой теме это почти чёрный, в тёмной — почти белый: чёрный на тёмном не виден -->
+  <Style x:Key="Star.ScrollBar.Thumb" TargetType="Thumb">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <!-- Прозрачный фон ловит курсор по всей площади бегунка. Скругление 2 — половина ширины полоски 4: Star.BorderRadiusFull здесь нельзя, WPF не ограничивает большой радиус, а растягивает его в веретено -->
+          <!-- Состояния меняются плавно, за Star.DurationFast. У Thumb «Pressed» — это перетаскивание -->
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Star.DurationFast}">
+                    <VisualTransition.GeneratedEasingFunction><StaticResource ResourceKey="Star.EaseOut"/></VisualTransition.GeneratedEasingFunction>
+                  </VisualTransition>
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal"/>
+                <VisualState x:Name="MouseOver">
+                  <Storyboard><DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity" To="0.40" Duration="0"/></Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard><DoubleAnimation Storyboard.TargetName="Bar" Storyboard.TargetProperty="Opacity" To="0.48" Duration="0"/></Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border x:Name="Bar" Margin="4" Opacity="0.12" SnapsToDevicePixels="True"
+                    Background="{DynamicResource Star.TextHeading}"
+                    CornerRadius="2"/>
+            <Border x:Name="BarContrast" Margin="4" Visibility="Collapsed" SnapsToDevicePixels="True" CornerRadius="2"
+                    Background="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <!-- Контрастная тема Windows: вторая копия системным цветом. Прозрачность первой занята анимацией состояний, триггер её не перебил бы -->
+            <DataTrigger Binding="{Binding Path=(SystemParameters.HighContrast)}" Value="True">
+              <Setter TargetName="Bar" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="BarContrast" Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Место над и под бегунком: невидимо, по щелчку листает на страницу -->
+  <Style x:Key="Star.ScrollBar.Page" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Background="Transparent"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Стрелка на конце полосы: треугольник 8 на 4, направление задаёт Tag — геометрия. Цвет и состояния как у бегунка -->
+  <Style x:Key="Star.ScrollBar.Arrow" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Width" Value="12"/>
+    <Setter Property="Height" Value="12"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Star.DurationFast}">
+                    <VisualTransition.GeneratedEasingFunction><StaticResource ResourceKey="Star.EaseOut"/></VisualTransition.GeneratedEasingFunction>
+                  </VisualTransition>
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal"/>
+                <VisualState x:Name="MouseOver">
+                  <Storyboard><DoubleAnimation Storyboard.TargetName="Mark" Storyboard.TargetProperty="Opacity" To="0.40" Duration="0"/></Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard><DoubleAnimation Storyboard.TargetName="Mark" Storyboard.TargetProperty="Opacity" To="0.48" Duration="0"/></Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Path x:Name="Mark" Opacity="0.12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Fill="{DynamicResource Star.TextHeading}"
+                  Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <Path x:Name="MarkContrast" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Fill="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"
+                  Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <!-- Контрастная тема Windows: вторая копия системным цветом. Прозрачность первой занята анимацией состояний, триггер её не перебил бы -->
+            <DataTrigger Binding="{Binding Path=(SystemParameters.HighContrast)}" Value="True">
+              <Setter TargetName="Mark" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="MarkContrast" Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Star.ScrollBar" TargetType="ScrollBar">
+    <Style.Resources>
+      <!-- Бегунок не короче 32: Track берёт половину этих системных размеров -->
+      <sys:Double x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">64</sys:Double>
+      <sys:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}">64</sys:Double>
+    </Style.Resources>
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Width" Value="12"/>
+    <Setter Property="MinWidth" Value="12"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Grid Background="Transparent">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <RepeatButton Grid.Row="0" Style="{StaticResource Star.ScrollBar.Arrow}" Command="ScrollBar.LineUpCommand" Tag="M0,4 L4,0 L8,4 Z"/>
+            <RepeatButton Grid.Row="2" Style="{StaticResource Star.ScrollBar.Arrow}" Command="ScrollBar.LineDownCommand" Tag="M0,0 L8,0 L4,4 Z"/>
+            <Track x:Name="PART_Track" Grid.Row="1" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Style="{StaticResource Star.ScrollBar.Page}" Command="ScrollBar.PageUpCommand"/>
+              </Track.DecreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Style="{StaticResource Star.ScrollBar.Thumb}"/>
+              </Track.Thumb>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Style="{StaticResource Star.ScrollBar.Page}" Command="ScrollBar.PageDownCommand"/>
+              </Track.IncreaseRepeatButton>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="Height" Value="12"/>
+        <Setter Property="MinHeight" Value="12"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ScrollBar">
+              <Grid Background="Transparent">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <RepeatButton Grid.Column="0" Style="{StaticResource Star.ScrollBar.Arrow}" Command="ScrollBar.LineLeftCommand" Tag="M4,0 L4,8 L0,4 Z"/>
+                <RepeatButton Grid.Column="2" Style="{StaticResource Star.ScrollBar.Arrow}" Command="ScrollBar.LineRightCommand" Tag="M0,0 L4,4 L0,8 Z"/>
+                <Track x:Name="PART_Track" Grid.Column="1">
+                  <Track.DecreaseRepeatButton>
+                    <RepeatButton Style="{StaticResource Star.ScrollBar.Page}" Command="ScrollBar.PageLeftCommand"/>
+                  </Track.DecreaseRepeatButton>
+                  <Track.Thumb>
+                    <Thumb Style="{StaticResource Star.ScrollBar.Thumb}"/>
+                  </Track.Thumb>
+                  <Track.IncreaseRepeatButton>
+                    <RepeatButton Style="{StaticResource Star.ScrollBar.Page}" Command="ScrollBar.PageRightCommand"/>
+                  </Track.IncreaseRepeatButton>
+                </Track>
+              </Grid>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Trigger>
+      <!-- Прокручивать нечего: ScrollViewer выключает полосу. Прячем её, место остаётся — содержимое не прыгает -->
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Все полосы продукта: стиль без ключа -->
+  <Style TargetType="ScrollBar" BasedOn="{StaticResource Star.ScrollBar}"/>
+
+  <!-- Угол между двумя полосами системный шаблон ScrollViewer красит этой кистью в светло-серый. Прозрачная — угол пустой, как в вебе
+       Содержимое внутри, которое само берёт ControlBrushKey, тоже станет прозрачным: для него нужен свой шаблон ScrollViewer -->
+  <Style TargetType="ScrollViewer">
+    <Style.Resources>
+      <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="Transparent"/>
+    </Style.Resources>
+  </Style>
+</ResourceDictionary>

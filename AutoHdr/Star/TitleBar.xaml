@@ -1,0 +1,277 @@
+<!-- Заголовок окна Star для WPF: стиль окна с WindowChrome и полоса заголовка с кнопками окна. Описание — title-bar.md
+     Нужны ресурсы dist/xaml/Star.Light.xaml или Star.Dark.xaml и Base.xaml. Команды кнопок — SystemCommands, их обработчики пишет продукт -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- Подписи для диктора и подсказок. Продукт на другом языке перекрывает их в ресурсах приложения -->
+  <sys:String x:Key="Star.TitleBar.MinimizeText">Свернуть</sys:String>
+  <sys:String x:Key="Star.TitleBar.MaximizeText">Развернуть</sys:String>
+  <sys:String x:Key="Star.TitleBar.RestoreText">Свернуть в окно</sys:String>
+  <sys:String x:Key="Star.TitleBar.CloseText">Закрыть</sys:String>
+
+  <!-- Окно: заголовок рисует Star, скругление, тень и изменение размера остаются у Windows.
+       GlassFrameThickness снизу 1, а не 0: при нуле Windows 11 снимает скругление и тень -->
+  <Style x:Key="Star.Window" TargetType="Window">
+    <Setter Property="WindowChrome.WindowChrome">
+      <Setter.Value>
+        <!-- CaptionHeight считается под рамкой изменения размера: 4 + 36 = полоса 40 -->
+        <WindowChrome CaptionHeight="36" ResizeBorderThickness="4" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Background" Value="{DynamicResource Star.SurfacePage}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextBody}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Star.FontFamilyBody}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.BodyMediumFontSize}"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Window">
+          <Border Background="{TemplateBinding Background}">
+            <AdornerDecorator x:Name="Root">
+              <ContentPresenter/>
+            </AdornerDecorator>
+          </Border>
+          <ControlTemplate.Triggers>
+            <!-- Развёрнутое окно с WindowChrome вылезает за экран на рамку и padded border, вместе 8 -->
+            <Trigger Property="WindowState" Value="Maximized">
+              <Setter TargetName="Root" Property="Margin" Value="8"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Окно с поиском в заголовке: полоса 48 -->
+  <Style x:Key="Star.Window.Large" TargetType="Window" BasedOn="{StaticResource Star.Window}">
+    <Setter Property="WindowChrome.WindowChrome">
+      <Setter.Value>
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="4" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Кнопка окна: подложка во всю высоту полосы, без скругления. shortcut: под фокусом на красной «Закрыть» кольцо не белеет, FocusVisualStyle не видит наведение -->
+  <Style x:Key="Star.TitleBar.Button" TargetType="Button">
+    <Setter Property="Width" Value="48"/>
+    <Setter Property="MinHeight" Value="40"/>
+    <Setter Property="VerticalAlignment" Value="Stretch"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.IconStrong}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Inset}"/>
+    <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <Border x:Name="Hover" Opacity="0" Background="{DynamicResource Star.SurfaceNeutral}"/>
+            <Border x:Name="Press" Opacity="0" Background="{DynamicResource Star.SurfaceNeutralHover}"/>
+            <ContentControl x:Name="Glyph" Style="{StaticResource Star.Icon}" Width="12" Height="12" HorizontalAlignment="Center"
+                            Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsMouseOver" Value="True"/>
+                <Condition Property="IsPressed" Value="False"/>
+              </MultiTrigger.Conditions>
+              <MultiTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></MultiTrigger.EnterActions>
+              <MultiTrigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></MultiTrigger.ExitActions>
+            </MultiTrigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOn}"/></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOff}"/></Trigger.ExitActions>
+            </Trigger>
+            <!-- Под фокусом клавиатуры заливки нет: кольцо на ней теряет контраст -->
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Hover" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Star.TitleBar.Button.Close" TargetType="Button" BasedOn="{StaticResource Star.TitleBar.Button}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <Border x:Name="Hover" Opacity="0" Background="{DynamicResource Star.SurfaceDanger}"/>
+            <Border x:Name="Press" Opacity="0" Background="{DynamicResource Star.SurfaceDangerPressed}"/>
+            <ContentControl x:Name="Glyph" Style="{StaticResource Star.Icon}" Width="12" Height="12" HorizontalAlignment="Center"
+                            Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Star.IconOnDanger}"/>
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Star.IconOnDanger}"/>
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOn}"/></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOff}"/></Trigger.ExitActions>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Полоса заголовка. Header — название (по умолчанию Window.Title), Tag — иконка приложения, AutomationProperties.HelpText — подзаголовок,
+       Content — поиск по центру: с ним полоса 48. ItemStatus inactive и fixed — вид неактивного окна и окна фиксированного размера вне настоящего окна -->
+  <Style x:Key="Star.TitleBar" TargetType="HeaderedContentControl">
+    <Setter Property="Header" Value="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Star.FontFamilyBody}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.BodySmallFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.BodySmallFontWeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextBody}"/>
+    <Setter Property="Background" Value="{DynamicResource Star.SurfacePage}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="HeaderedContentControl">
+          <Grid x:Name="Bar" MinHeight="40" Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition x:Name="MidColumn" Width="Auto"/>
+              <ColumnDefinition x:Name="EndColumn" Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <DockPanel>
+              <ContentPresenter x:Name="AppIcon" DockPanel.Dock="Left" Content="{TemplateBinding Tag}" Width="16" Height="16" Margin="20,0,8,0" VerticalAlignment="Center"/>
+              <!-- Колонки «* Auto» при выравнивании влево: название сжимается многоточием, подзаголовок стоит сразу за ним.
+                   shortcut: в узком окне подзаголовок не прячется раньше названия, для этого нужен код -->
+              <Grid HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="Title" Text="{TemplateBinding Header}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="Sub" Grid.Column="1" Foreground="{DynamicResource Star.TextCaption}">
+                  <Run Text="  ·  "/><Run Text="{Binding Path=(AutomationProperties.HelpText), RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"/>
+                </TextBlock>
+              </Grid>
+            </DockPanel>
+
+            <ContentPresenter x:Name="Middle" Grid.Column="1" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"/>
+
+            <!-- Не меньше 48 пустого места перед кнопками, за него окно можно взять всегда -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="48,0,0,0">
+              <Button x:Name="Min" Style="{StaticResource Star.TitleBar.Button}" Content="{StaticResource Star.Icon.MinusBold}"
+                      Command="{x:Static SystemCommands.MinimizeWindowCommand}" AutomationProperties.Name="{DynamicResource Star.TitleBar.MinimizeText}">
+                <Button.ToolTip>
+                  <ToolTip Style="{DynamicResource Star.ToolTip}" Content="{DynamicResource Star.TitleBar.MinimizeText}"/>
+                </Button.ToolTip>
+              </Button>
+              <Button x:Name="Max" Style="{StaticResource Star.TitleBar.Button}" Content="{StaticResource Star.Icon.SquareBold}"
+                      Command="{x:Static SystemCommands.MaximizeWindowCommand}" AutomationProperties.Name="{DynamicResource Star.TitleBar.MaximizeText}">
+                <Button.ToolTip>
+                  <ToolTip Style="{DynamicResource Star.ToolTip}" Content="{DynamicResource Star.TitleBar.MaximizeText}"/>
+                </Button.ToolTip>
+              </Button>
+              <Button x:Name="Restore" Style="{StaticResource Star.TitleBar.Button}" Content="{StaticResource Star.Icon.BrowsersBold}" Visibility="Collapsed"
+                      Command="{x:Static SystemCommands.RestoreWindowCommand}" AutomationProperties.Name="{DynamicResource Star.TitleBar.RestoreText}">
+                <Button.ToolTip>
+                  <ToolTip Style="{DynamicResource Star.ToolTip}" Content="{DynamicResource Star.TitleBar.RestoreText}"/>
+                </Button.ToolTip>
+              </Button>
+              <Button x:Name="Close" Style="{StaticResource Star.TitleBar.Button.Close}" Content="{StaticResource Star.Icon.XBold}"
+                      Command="{x:Static SystemCommands.CloseWindowCommand}" AutomationProperties.Name="{DynamicResource Star.TitleBar.CloseText}">
+                <Button.ToolTip>
+                  <ToolTip Style="{DynamicResource Star.ToolTip}" Content="{DynamicResource Star.TitleBar.CloseText}"/>
+                </Button.ToolTip>
+              </Button>
+            </StackPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Tag" Value="{x:Null}">
+              <Setter TargetName="AppIcon" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="Title" Property="Margin" Value="20,0,0,0"/>
+            </Trigger>
+            <Trigger Property="AutomationProperties.HelpText" Value="">
+              <Setter TargetName="Sub" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <!-- Поиск по центру: середина до 360 и не уже 120, справа столько же свободного, сколько слева -->
+            <Trigger Property="HasContent" Value="True">
+              <Setter TargetName="Bar" Property="MinHeight" Value="48"/>
+              <Setter TargetName="Middle" Property="Margin" Value="8,0,0,0"/>
+              <Setter TargetName="MidColumn" Property="Width" Value="2*"/>
+              <Setter TargetName="MidColumn" Property="MinWidth" Value="120"/>
+              <Setter TargetName="MidColumn" Property="MaxWidth" Value="360"/>
+              <Setter TargetName="EndColumn" Property="Width" Value="*"/>
+              <Setter TargetName="EndColumn" Property="MinWidth" Value="192"/>
+            </Trigger>
+            <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+              <Setter TargetName="Max" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="Restore" Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+            <!-- «Развернуть» у окна фиксированного размера серая, но нажимается: причину объясняет обработчик продукта -->
+            <DataTrigger Binding="{Binding ResizeMode, RelativeSource={RelativeSource AncestorType=Window}}" Value="NoResize">
+              <Setter TargetName="Max" Property="Foreground" Value="{DynamicResource Star.IconDisabled}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding ResizeMode, RelativeSource={RelativeSource AncestorType=Window}}" Value="CanMinimize">
+              <Setter TargetName="Max" Property="Foreground" Value="{DynamicResource Star.IconDisabled}"/>
+            </DataTrigger>
+            <Trigger Property="AutomationProperties.ItemStatus" Value="fixed">
+              <Setter TargetName="Max" Property="Foreground" Value="{DynamicResource Star.IconDisabled}"/>
+            </Trigger>
+            <!-- Неактивное окно: название и значки серые, иконка бледнее -->
+            <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+              <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Star.TextCaption}"/>
+              <Setter TargetName="AppIcon" Property="Opacity" Value="0.5"/>
+              <Setter TargetName="Min" Property="Foreground" Value="{DynamicResource Star.IconDefault}"/>
+              <Setter TargetName="Max" Property="Foreground" Value="{DynamicResource Star.IconDefault}"/>
+              <Setter TargetName="Restore" Property="Foreground" Value="{DynamicResource Star.IconDefault}"/>
+              <Setter TargetName="Close" Property="Foreground" Value="{DynamicResource Star.IconDefault}"/>
+            </DataTrigger>
+            <Trigger Property="AutomationProperties.ItemStatus" Value="inactive">
+              <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource Star.TextCaption}"/>
+              <Setter TargetName="AppIcon" Property="Opacity" Value="0.5"/>
+              <Setter TargetName="Min" Property="Foreground" Value="{DynamicResource Star.IconDefault}"/>
+              <Setter TargetName="Max" Property="Foreground" Value="{DynamicResource Star.IconDefault}"/>
+              <Setter TargetName="Restore" Property="Foreground" Value="{DynamicResource Star.IconDefault}"/>
+              <Setter TargetName="Close" Property="Foreground" Value="{DynamicResource Star.IconDefault}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- То же с «Назад» перед иконкой. Команда NavigationCommands.BrowseBack, обработчик у продукта -->
+  <Style x:Key="Star.TitleBar.Back" TargetType="Button" BasedOn="{StaticResource Star.TitleBar.Button}">
+    <Setter Property="Command" Value="{x:Static NavigationCommands.BrowseBack}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <Border x:Name="Hover" Opacity="0" Background="{DynamicResource Star.SurfaceNeutral}"/>
+            <Border x:Name="Press" Opacity="0" Background="{DynamicResource Star.SurfaceNeutralHover}"/>
+            <ContentControl Style="{StaticResource Star.Icon}" HorizontalAlignment="Center" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsMouseOver" Value="True"/>
+                <Condition Property="IsPressed" Value="False"/>
+              </MultiTrigger.Conditions>
+              <MultiTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></MultiTrigger.EnterActions>
+              <MultiTrigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></MultiTrigger.ExitActions>
+            </MultiTrigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOn}"/></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOff}"/></Trigger.ExitActions>
+            </Trigger>
+            <!-- Под фокусом клавиатуры заливки нет: кольцо на ней теряет контраст -->
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Hover" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

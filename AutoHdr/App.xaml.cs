@@ -39,7 +39,6 @@ public partial class App : Application
     public App(string[] args)
     {
         this.args = args;
-        ThemeMode = ThemeMode.System;
     }
 
     public AppSettings Settings { get; private set; } = null!;
@@ -68,6 +67,7 @@ public partial class App : Application
         };
 
         StartupTrace.Mark("startup");
+        Theme.FollowSystem();
         var snapshotIndex = Array.FindIndex(args, a => a.Equals("--snapshot", StringComparison.OrdinalIgnoreCase));
         if (snapshotIndex < 0 && !AcquireSingleInstance())
         {
@@ -78,6 +78,8 @@ public partial class App : Application
         StartupTrace.Mark("single instance ok");
         Settings = AppSettings.Load();
         Loc.Use(Settings.Language);
+        Theme.ApplyTexts();
+        Star.SmoothScroll.Enable();
         Monitors = MonitorRegistry.Load();
         Games = GameStore.Load();
         Monitors.Sync(HdrControl.GetDisplays());
@@ -211,7 +213,11 @@ public partial class App : Application
     public void ShowMainWindow()
     {
         if (exiting) return;
-        window ??= new MainWindow(this);
+        if (window == null)
+        {
+            window = new MainWindow(this);
+            RefreshHdrState();
+        }
         if (!window.IsVisible) window.Show();
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
         window.Activate();
@@ -227,12 +233,13 @@ public partial class App : Application
             Loc.T("Значок в трее открывает окно и меню", "The tray icon opens the window and the menu"));
     }
 
-    /// <summary>Change the language: the window is recreated in the same place and on the same tab, the tray menu gets new labels.</summary>
+    /// <summary>Change the language: the window is recreated in the same place and section, the tray menu gets new labels.</summary>
     public void SetLanguage(string? language)
     {
         Settings.Language = language;
         Settings.Save();
         Loc.Use(language);
+        Theme.ApplyTexts();
         tray?.ApplyTexts();
         if (window is { } old)
         {
@@ -245,7 +252,7 @@ public partial class App : Application
                 Width = bounds.Width,
                 Height = bounds.Height,
             };
-            window.Tabs.SelectedIndex = old.Tabs.SelectedIndex;
+            window.SelectedSection = old.SelectedSection;
             bool visible = old.IsVisible, maximized = old.WindowState == WindowState.Maximized;
             old.CloseForExit();
             if (visible) ShowMainWindow();
@@ -266,6 +273,7 @@ public partial class App : Application
         if (targets.Count == 0) targets = displays.Where(d => d.HdrSupported).ToList();
         bool? hdrOn = targets.Count == 0 ? null : targets.Any(d => d.HdrOn);
         tray?.Update(hdrOn, Settings.Paused, Engine?.RunningGames ?? []);
+        window?.UpdateStatus(hdrOn, Settings.Paused, Engine?.RunningGames ?? []);
         window?.UpdateDisplays(displays);
     }
 
@@ -373,13 +381,30 @@ public partial class App : Application
         await RefreshHdrInfoAsync(force: false, only: [stored]);
     }
 
-    public void RemoveGames(IEnumerable<GameRecord> games)
+    /// <summary>Removes the custom games among the given ones. The result goes to <see cref="RestoreGames"/> to undo.</summary>
+    public List<(GameRecord Game, bool Ignored)> RemoveGames(IEnumerable<GameRecord> games)
     {
+        List<(GameRecord, bool)> removed = [];
         foreach (var game in games.Where(g => g.IsCustom).ToList())
         {
-            if (game.Source == GameSources.Folder && !Settings.IgnoredIds.Contains(game.Id)) Settings.IgnoredIds.Add(game.Id);
+            bool ignore = game.Source == GameSources.Folder && !Settings.IgnoredIds.Contains(game.Id);
+            if (ignore) Settings.IgnoredIds.Add(game.Id);
             Games.Remove(game);
+            removed.Add((game, ignore));
             Log.Info(Loc.T($"Игра «{game.Name}» убрана из списка", $"Game “{game.Name}” removed from the list"));
+        }
+        Settings.Save();
+        Games.Save();
+        return removed;
+    }
+
+    public void RestoreGames(IEnumerable<(GameRecord Game, bool Ignored)> removed)
+    {
+        foreach (var (game, ignored) in removed)
+        {
+            if (ignored) Settings.IgnoredIds.Remove(game.Id);
+            Games.AddOrGet(game);
+            Log.Info(Loc.T($"Игра «{game.Name}» возвращена в список", $"Game “{game.Name}” is back in the list"));
         }
         Settings.Save();
         Games.Save();

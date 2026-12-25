@@ -1,0 +1,62 @@
+<!-- Клавиша Star для WPF: подсказка сочетания. Описание — kbd.md
+     Нужны ресурсы dist/xaml/Star.Light.xaml или Star.Dark.xaml. Только показывает: не нажимается и фокуса не получает
+     Content — сочетание строкой: «Ctrl+F». Виды веба — data-kb-join=plus и data-kb-font=mono -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style x:Key="Star.Kbd" TargetType="ContentControl">
+    <Setter Property="Height" Value="20"/>
+    <Setter Property="MinWidth" Value="20"/>
+    <!-- 4 от края вместе с обводкой 1 -->
+    <Setter Property="Padding" Value="3,0"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <!-- Высоту строки абзаца клавиша не берёт: внутри плашки 20 она сдвигает текст вниз -->
+    <Setter Property="TextBlock.LineHeight" Value="Auto"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Star.FontFamilyMono}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.MonoFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.MonoFontWeight}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextCaption}"/>
+    <Setter Property="Background" Value="{DynamicResource Star.SurfaceDefaultSecondary}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Star.BorderDefault}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Border SnapsToDevicePixels="True" CornerRadius="{DynamicResource Star.BorderRadiusSmall}" Padding="{TemplateBinding Padding}"
+                  Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <!-- Сочетание сейчас не работает: пункт или кнопка рядом недоступны -->
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Kbd.Small" TargetType="ContentControl" BasedOn="{StaticResource Star.Kbd}">
+    <Setter Property="Height" Value="16"/>
+    <Setter Property="MinWidth" Value="16"/>
+  </Style>
+
+  <!-- В тёмной подсказке: обратные цвета, без обводки -->
+  <Style x:Key="Star.Kbd.Inverse" TargetType="ContentControl" BasedOn="{StaticResource Star.Kbd}">
+    <Setter Property="Background" Value="{DynamicResource Star.SurfaceInverseRaised}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextOnInverse}"/>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextOnInverseDisabled}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Star.Kbd.Inverse.Small" TargetType="ContentControl" BasedOn="{StaticResource Star.Kbd.Inverse}">
+    <Setter Property="Height" Value="16"/>
+    <Setter Property="MinWidth" Value="16"/>
+  </Style>
+</ResourceDictionary>

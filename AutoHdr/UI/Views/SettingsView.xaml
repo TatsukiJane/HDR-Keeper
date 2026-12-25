@@ -1,0 +1,200 @@
+<UserControl x:Class="AutoHdr.UI.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:AutoHdr.UI">
+    <UserControl.Resources>
+        <Style x:Key="Group" TargetType="TextBlock" BasedOn="{StaticResource Star.Text.LabelSmall}">
+            <Setter Property="Foreground" Value="{DynamicResource Star.TextCaption}" />
+            <Setter Property="Margin" Value="0,28,0,4" />
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource Star.Text.LabelMedium}">
+            <Setter Property="Foreground" Value="{DynamicResource Star.TextHeading}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Star.Text.BodySmall}">
+            <Setter Property="Foreground" Value="{DynamicResource Star.TextCaption}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="Row" TargetType="Border">
+            <Setter Property="MinHeight" Value="52" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Star.BorderDefault}" />
+        </Style>
+        <Style x:Key="PaddedRow" TargetType="Border" BasedOn="{StaticResource Row}">
+            <Setter Property="Padding" Value="0,8" />
+        </Style>
+        <!-- Stretched over the row so that all of it is clickable -->
+        <Style x:Key="Switch" TargetType="CheckBox" BasedOn="{StaticResource Star.Switch.Row}">
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource Star.Button.Neutral}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="16,0,0,0" />
+            <Setter Property="DockPanel.Dock" Value="Right" />
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" MinHeight="36" Margin="24,0,24,16">
+            <TextBlock Style="{StaticResource Star.Text.H3}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1"
+                       Text="{ui:Tr 'Настройки', 'Settings'}" />
+        </Grid>
+        <!-- As in Games: the scrollbar always keeps its 12 px, so the rows end where the other sections do -->
+        <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Visible" Focusable="False">
+            <Grid Margin="24,0,12,24">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Group}" Margin="0,0,0,4" Text="{ui:Tr 'Основные', 'General'}" />
+                    <Border Style="{StaticResource Row}">
+                        <CheckBox x:Name="AutoSwitchCheck" Style="{StaticResource Switch}" Checked="AutoSwitch_Changed" Unchecked="AutoSwitch_Changed"
+                                  AutomationProperties.Name="{Binding Text, ElementName=AutoSwitchLabel}"
+                                  AutomationProperties.HelpText="{Binding Text, ElementName=AutoSwitchHint}">
+                            <StackPanel Margin="0,8">
+                                <TextBlock x:Name="AutoSwitchLabel" Style="{StaticResource Label}" Text="{ui:Tr 'Автопереключение HDR', 'Switch HDR automatically'}" />
+                                <TextBlock x:Name="AutoSwitchHint" Style="{StaticResource Hint}"
+                                           Text="{ui:Tr 'Пауза тоже доступна в меню значка в трее', 'You can also pause it from the tray icon menu'}" />
+                            </StackPanel>
+                        </CheckBox>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <CheckBox x:Name="AutostartCheck" Style="{StaticResource Switch}" Checked="Autostart_Changed" Unchecked="Autostart_Changed"
+                                  AutomationProperties.Name="{Binding Text, ElementName=AutostartLabel}"
+                                  AutomationProperties.HelpText="{Binding Text, ElementName=AutostartHint}">
+                            <StackPanel Margin="0,8">
+                                <TextBlock x:Name="AutostartLabel" Style="{StaticResource Label}" Text="{ui:Tr 'Автозапуск при входе в Windows', 'Start with Windows'}" />
+                                <TextBlock x:Name="AutostartHint" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite" />
+                            </StackPanel>
+                        </CheckBox>
+                    </Border>
+                    <Border x:Name="ElevateRow" Style="{StaticResource PaddedRow}">
+                        <DockPanel>
+                            <Button Style="{StaticResource RowButton}" Content="{ui:Tr 'Перезапустить', 'Restart'}" Click="Elevate_Click"
+                                    AutomationProperties.Name="{ui:Tr 'Перезапустить с правами администратора', 'Restart as administrator'}"
+                                    AutomationProperties.HelpText="{Binding Text, ElementName=ElevateHint}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Label}" Text="{ui:Tr 'Права администратора', 'Administrator rights'}" />
+                                <TextBlock x:Name="ElevateHint" Style="{StaticResource Hint}"
+                                           Text="{ui:Tr 'Без прав администратора «Ждать HDR» не сможет приостановить игру, запущенную с правами администратора', 'Without administrator rights, “Wait for HDR” cannot hold a game that runs as administrator'}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <CheckBox x:Name="UpdatesCheck" Style="{StaticResource Switch}" Checked="Updates_Changed" Unchecked="Updates_Changed"
+                                  AutomationProperties.Name="{Binding Text, ElementName=UpdatesLabel}"
+                                  AutomationProperties.HelpText="{Binding Text, ElementName=UpdatesHint}">
+                            <StackPanel Margin="0,8">
+                                <TextBlock x:Name="UpdatesLabel" Style="{StaticResource Label}" Text="{ui:Tr 'Проверять обновления при запуске', 'Check for updates at startup'}" />
+                                <TextBlock x:Name="UpdatesHint" Style="{StaticResource Hint}"
+                                           Text="{ui:Tr 'Если на GitHub вышла новая версия, приложение предложит открыть страницу загрузки', 'If a new version is out on GitHub, the app offers to open the download page'}" />
+                            </StackPanel>
+                        </CheckBox>
+                    </Border>
+                    <Border Style="{StaticResource PaddedRow}">
+                        <DockPanel>
+                            <ComboBox x:Name="LanguageBox" DockPanel.Dock="Right" Style="{StaticResource Star.Select}" Width="184" Margin="16,0,0,0"
+                                      VerticalAlignment="Center" SelectionChanged="Language_Changed" AutomationProperties.Name="{ui:Tr 'Язык', 'Language'}">
+                                <ComboBoxItem Content="{ui:Tr 'Как в Windows', 'Same as Windows'}" />
+                                <ComboBoxItem Content="Русский" />
+                                <ComboBoxItem Content="English" />
+                            </ComboBox>
+                            <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Text="{ui:Tr 'Язык', 'Language'}" />
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource Group}" Text="{ui:Tr 'После игры', 'After the game'}" />
+                    <Border Style="{StaticResource Row}">
+                        <CheckBox x:Name="RestoreCheck" Style="{StaticResource Switch}" Checked="Restore_Changed" Unchecked="Restore_Changed"
+                                  AutomationProperties.Name="{Binding Text, ElementName=RestoreLabel}">
+                            <StackPanel Margin="0,8">
+                                <TextBlock x:Name="RestoreLabel" Style="{StaticResource Label}" Text="{ui:Tr 'Возвращать прежний режим после выхода из игры', 'Restore the previous mode after the game exits'}" />
+                            </StackPanel>
+                        </CheckBox>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <CheckBox x:Name="ExitDelayCheck" Style="{StaticResource Switch}" Checked="ExitDelay_Changed" Unchecked="ExitDelay_Changed"
+                                  AutomationProperties.Name="{Binding Text, ElementName=ExitDelayLabel}"
+                                  AutomationProperties.HelpText="{Binding Text, ElementName=ExitDelayHint}">
+                            <StackPanel Margin="0,8">
+                                <TextBlock x:Name="ExitDelayLabel" Style="{StaticResource Label}" Text="{ui:Tr 'Задержка перед выключением HDR', 'Delay before turning HDR off'}" />
+                                <TextBlock x:Name="ExitDelayHint" Style="{StaticResource Hint}"
+                                           Text="{ui:Tr 'Включите, если HDR мигает, когда лаунчер передаёт управление игре или игра перезапускается', 'Turn this on if HDR flickers when a launcher hands over to the game or the game restarts'}" />
+                            </StackPanel>
+                        </CheckBox>
+                    </Border>
+                    <Border Style="{StaticResource PaddedRow}" Padding="24,8,0,8"
+                            ui:Motion.Expanded="{Binding IsChecked, ElementName=ExitDelayCheck}">
+                        <DockPanel>
+                            <TextBox x:Name="ExitDelayBox" DockPanel.Dock="Right" Style="{StaticResource Star.Input}" Width="64" Margin="16,0,0,0"
+                                     VerticalAlignment="Center" TextAlignment="Right" Typography.NumeralAlignment="Tabular"
+                                     TextChanged="ExitDelaySec_Changed" LostFocus="ExitDelaySec_LostFocus"
+                                     AutomationProperties.Name="{Binding Text, ElementName=DelayLabel}" />
+                            <TextBlock x:Name="DelayLabel" Style="{StaticResource Label}" VerticalAlignment="Center"
+                                       Text="{ui:Tr 'Время задержки, секунд', 'Delay, seconds'}" />
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Row}">
+                        <CheckBox x:Name="NotifyCheck" Style="{StaticResource Switch}" Checked="Notify_Changed" Unchecked="Notify_Changed"
+                                  AutomationProperties.Name="{Binding Text, ElementName=NotifyLabel}">
+                            <StackPanel Margin="0,8">
+                                <TextBlock x:Name="NotifyLabel" Style="{StaticResource Label}" Text="{ui:Tr 'Уведомления о переключении HDR', 'Notify when HDR switches'}" />
+                            </StackPanel>
+                        </CheckBox>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource Group}" Text="{ui:Tr 'Поддержка HDR в играх', 'HDR support in games'}" />
+                    <Border Style="{StaticResource Row}">
+                        <CheckBox x:Name="OnlineCheck" Style="{StaticResource Switch}" Checked="Online_Changed" Unchecked="Online_Changed"
+                                  AutomationProperties.Name="{Binding Text, ElementName=OnlineLabel}"
+                                  AutomationProperties.HelpText="{Binding Text, ElementName=OnlineHint}">
+                            <StackPanel Margin="0,8">
+                                <TextBlock x:Name="OnlineLabel" Style="{StaticResource Label}" Text="{ui:Tr 'Проверять поддержку HDR в интернете', 'Check HDR support online'}" />
+                                <TextBlock x:Name="OnlineHint" Style="{StaticResource Hint}"
+                                           Text="{ui:Tr 'Данные берутся из Steam и PCGamingWiki. Без этой проверки остаётся только поиск упоминаний HDR в файлах игры', 'Data comes from Steam and PCGamingWiki. Without it, only the game files are searched for HDR mentions'}" />
+                            </StackPanel>
+                        </CheckBox>
+                    </Border>
+                    <Border Style="{StaticResource PaddedRow}">
+                        <DockPanel>
+                            <Button x:Name="RecheckButton" Style="{StaticResource RowButton}" Content="{ui:Tr 'Проверить', 'Check'}" Click="Recheck_Click"
+                                    AutomationProperties.Name="{ui:Tr 'Проверить все игры заново', 'Check all games again'}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Label}" Text="{ui:Tr 'Проверить все игры заново', 'Check all games again'}" />
+                                <TextBlock Style="{StaticResource Hint}" Text="{Binding BusyText}"
+                                           ui:Motion.Expanded="{Binding IsBusy}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource Group}" Text="{ui:Tr 'Параметры запуска в Steam', 'Steam launch options'}" />
+                    <Border Style="{StaticResource PaddedRow}">
+                        <DockPanel>
+                            <Button x:Name="CopyButton" Style="{StaticResource RowButton}" MinWidth="112" Content="{ui:Tr 'Скопировать', 'Copy'}"
+                                    Click="CopyLaunch_Click" AutomationProperties.LiveSetting="Polite" />
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Label}" Text="{ui:Tr 'Строка запуска', 'Launch line'}" />
+                                <TextBlock Style="{StaticResource Hint}"
+                                           Text="{ui:Tr 'Нужна редко: если игра проверяет HDR в первые секунды и не находит его. Вставьте строку в Steam → Свойства игры → Параметры запуска. Тогда HDR включится до старта игры', 'Rarely needed: if a game looks for HDR in the first seconds and does not find it. Paste this line into Steam → game Properties → Launch Options. HDR then turns on before the game starts'}" />
+                                <TextBox x:Name="LaunchCommandBox" Style="{StaticResource Star.Input}" IsReadOnly="True" Margin="0,8,0,0"
+                                         FontFamily="{DynamicResource Star.FontFamilyMono}" FontSize="{DynamicResource Star.MonoFontSize}"
+                                         AutomationProperties.Name="{ui:Tr 'Строка запуска', 'Launch line'}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource Group}" Text="{ui:Tr 'Данные', 'Data'}" />
+                    <Border Style="{StaticResource PaddedRow}">
+                        <DockPanel>
+                            <Button Style="{StaticResource RowButton}" Content="{ui:Tr 'Открыть', 'Open'}" Click="OpenDataDir_Click"
+                                    AutomationProperties.Name="{ui:Tr 'Открыть папку с данными', 'Open data folder'}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Label}" Text="{ui:Tr 'Папка с данными', 'Data folder'}" />
+                                <TextBlock x:Name="DataDirText" Style="{StaticResource Hint}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" Margin="0,12,0,0" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

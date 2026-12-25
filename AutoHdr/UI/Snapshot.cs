@@ -7,7 +7,7 @@ using AutoHdr.Core;
 namespace AutoHdr.UI;
 
 /// <summary>
-/// Service mode --snapshot &lt;folder&gt;: renders every window tab to PNG without showing it on screen.
+/// Service mode --snapshot &lt;folder&gt;: renders every window section in both themes to PNG without showing it on screen.
 /// Used to check the layout without the user.
 /// </summary>
 public static class Snapshot
@@ -25,37 +25,33 @@ public static class Snapshot
         };
         window.Show();
 
-        string[] names = ["games", "monitors", "settings", "journal"];
-        for (int i = 0; i < window.Tabs.Items.Count && i < names.Length; i++)
+        string[] names = ["games", "monitors", "settings", "log"];
+        foreach (bool dark in new[] { false, true })
         {
-            window.Tabs.SelectedIndex = i;
-            Pump();
-            var content = (FrameworkElement)window.Content;
-            var dpi = VisualTreeHelper.GetDpi(window);
-            int width = (int)Math.Ceiling(content.ActualWidth * dpi.DpiScaleX);
-            int height = (int)Math.Ceiling(content.ActualHeight * dpi.DpiScaleY);
-
-            var bitmap = new RenderTargetBitmap(width, height, dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
-            var visual = new DrawingVisual();
-            using (var dc = visual.RenderOpen())
+            Theme.Apply(dark);
+            window.UpdateStatus(dark, false, dark ? ["Cyberpunk 2077"] : []); // both looks of the status block
+            for (int i = 0; i < window.SectionCount; i++)
             {
-                // A Fluent window has a transparent background (Mica), so paint the theme background color
-                var background = window.TryFindResource("ApplicationBackgroundBrush") as Brush
-                                 ?? window.TryFindResource("SolidBackgroundFillColorBaseBrush") as Brush
-                                 ?? Brushes.White;
-                dc.DrawRectangle(background, null, new Rect(0, 0, content.ActualWidth, content.ActualHeight));
-                dc.DrawRectangle(new VisualBrush(content), null, new Rect(0, 0, content.ActualWidth, content.ActualHeight));
+                window.SelectedSection = i;
+                Pump();
+                Save((FrameworkElement)window.Content, Path.Combine(directory, $"{i + 1}-{names[i]}-{(dark ? "dark" : "light")}.png"));
             }
-            bitmap.Render(visual);
-
-            var encoder = new PngBitmapEncoder();
-            encoder.Frames.Add(BitmapFrame.Create(bitmap));
-            var path = Path.Combine(directory, $"{i + 1}-{names[i]}.png");
-            using var stream = File.Create(path);
-            encoder.Save(stream);
-            Log.Info(Loc.T($"Снимок вкладки сохранён: {path}", $"Tab snapshot saved: {path}"));
         }
         window.CloseForExit();
+    }
+
+    static void Save(FrameworkElement content, string path)
+    {
+        var dpi = VisualTreeHelper.GetDpi(content);
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(content.ActualHeight * dpi.DpiScaleY),
+            dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+        bitmap.Render(content);
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
+        Log.Info(Loc.T($"Снимок раздела сохранён: {path}", $"Section snapshot saved: {path}"));
     }
 
     static void Pump()

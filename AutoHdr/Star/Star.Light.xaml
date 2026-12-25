@@ -1,0 +1,286 @@
+<!-- Собрано из tokens/*.json командой npm run build, руками не править -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+  <CornerRadius x:Key="Star.BorderRadiusExtraSmall">4</CornerRadius>
+  <CornerRadius x:Key="Star.BorderRadiusSmall">8</CornerRadius>
+  <CornerRadius x:Key="Star.BorderRadiusMedium">12</CornerRadius>
+  <CornerRadius x:Key="Star.BorderRadiusLarge">16</CornerRadius>
+  <CornerRadius x:Key="Star.BorderRadiusExtraLarge">20</CornerRadius>
+  <CornerRadius x:Key="Star.BorderRadiusFull">999</CornerRadius>
+  <Thickness x:Key="Star.BorderWidthSmall">1</Thickness>
+  <Thickness x:Key="Star.BorderWidthMedium">2</Thickness>
+  <FontFamily x:Key="Star.FontFamilyBody">Inter, Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="Star.FontFamilyMono">Cascadia Mono, Consolas</FontFamily>
+  <FontWeight x:Key="Star.FontWeightRegular">Normal</FontWeight>
+  <FontWeight x:Key="Star.FontWeightMedium">Medium</FontWeight>
+  <FontWeight x:Key="Star.FontWeightSemibold">SemiBold</FontWeight>
+  <sys:Double x:Key="Star.Spacing3xs">2</sys:Double>
+  <sys:Double x:Key="Star.Spacing2xs">4</sys:Double>
+  <sys:Double x:Key="Star.SpacingXs">8</sys:Double>
+  <sys:Double x:Key="Star.SpacingS">12</sys:Double>
+  <sys:Double x:Key="Star.SpacingM">16</sys:Double>
+  <sys:Double x:Key="Star.SpacingL">20</sys:Double>
+  <sys:Double x:Key="Star.SpacingXl">24</sys:Double>
+  <sys:Double x:Key="Star.Spacing2xl">32</sys:Double>
+  <sys:Double x:Key="Star.Spacing3xl">40</sys:Double>
+  <sys:Double x:Key="Star.Spacing4xl">48</sys:Double>
+  <Duration x:Key="Star.DurationInstant">0:0:0.05</Duration>
+  <Duration x:Key="Star.DurationFast">0:0:0.15</Duration>
+  <Duration x:Key="Star.DurationMedium">0:0:0.25</Duration>
+  <Duration x:Key="Star.DurationSlow">0:0:0.5</Duration>
+  <KeySpline x:Key="Star.EasingEven" ControlPoint1="0,0" ControlPoint2="0.58,1"/>
+  <KeySpline x:Key="Star.EasingSmooth" ControlPoint1="0.24,0" ControlPoint2="0,1"/>
+  <BackEase x:Key="Star.EasingLively" EasingMode="EaseOut" Amplitude="0.27"/>
+  <Duration x:Key="Star.ActionPressDuration">0:0:0.15</Duration>
+  <BackEase x:Key="Star.ActionPressEasing" EasingMode="EaseOut" Amplitude="0.27"/>
+  <Duration x:Key="Star.ActionReleaseDuration">0:0:0.15</Duration>
+  <KeySpline x:Key="Star.ActionReleaseEasing" ControlPoint1="0,0" ControlPoint2="0.58,1"/>
+  <Duration x:Key="Star.ActionShowDuration">0:0:0.25</Duration>
+  <BackEase x:Key="Star.ActionShowEasing" EasingMode="EaseOut" Amplitude="0.27"/>
+  <Duration x:Key="Star.ActionHideDuration">0:0:0.15</Duration>
+  <KeySpline x:Key="Star.ActionHideEasing" ControlPoint1="0,0" ControlPoint2="0.58,1"/>
+  <Duration x:Key="Star.ActionLoadDuration">0:0:0.25</Duration>
+  <KeySpline x:Key="Star.ActionLoadEasing" ControlPoint1="0.24,0" ControlPoint2="0,1"/>
+  <sys:Double x:Key="Star.H1FontSize">32</sys:Double>
+  <sys:Double x:Key="Star.H1LineHeight">40</sys:Double>
+  <FontWeight x:Key="Star.H1FontWeight">SemiBold</FontWeight>
+  <sys:Double x:Key="Star.H2FontSize">28</sys:Double>
+  <sys:Double x:Key="Star.H2LineHeight">36</sys:Double>
+  <FontWeight x:Key="Star.H2FontWeight">SemiBold</FontWeight>
+  <sys:Double x:Key="Star.H3FontSize">24</sys:Double>
+  <sys:Double x:Key="Star.H3LineHeight">32</sys:Double>
+  <FontWeight x:Key="Star.H3FontWeight">SemiBold</FontWeight>
+  <sys:Double x:Key="Star.H4FontSize">20</sys:Double>
+  <sys:Double x:Key="Star.H4LineHeight">28</sys:Double>
+  <FontWeight x:Key="Star.H4FontWeight">SemiBold</FontWeight>
+  <sys:Double x:Key="Star.H5FontSize">16</sys:Double>
+  <sys:Double x:Key="Star.H5LineHeight">24</sys:Double>
+  <FontWeight x:Key="Star.H5FontWeight">SemiBold</FontWeight>
+  <sys:Double x:Key="Star.H6FontSize">14</sys:Double>
+  <sys:Double x:Key="Star.H6LineHeight">20</sys:Double>
+  <FontWeight x:Key="Star.H6FontWeight">SemiBold</FontWeight>
+  <sys:Double x:Key="Star.BodyLargeFontSize">16</sys:Double>
+  <sys:Double x:Key="Star.BodyLargeLineHeight">24</sys:Double>
+  <FontWeight x:Key="Star.BodyLargeFontWeight">Normal</FontWeight>
+  <sys:Double x:Key="Star.BodyMediumFontSize">14</sys:Double>
+  <sys:Double x:Key="Star.BodyMediumLineHeight">20</sys:Double>
+  <FontWeight x:Key="Star.BodyMediumFontWeight">Normal</FontWeight>
+  <sys:Double x:Key="Star.BodySmallFontSize">12</sys:Double>
+  <sys:Double x:Key="Star.BodySmallLineHeight">16</sys:Double>
+  <FontWeight x:Key="Star.BodySmallFontWeight">Normal</FontWeight>
+  <sys:Double x:Key="Star.LabelLargeFontSize">16</sys:Double>
+  <sys:Double x:Key="Star.LabelLargeLineHeight">24</sys:Double>
+  <FontWeight x:Key="Star.LabelLargeFontWeight">Medium</FontWeight>
+  <sys:Double x:Key="Star.LabelMediumFontSize">14</sys:Double>
+  <sys:Double x:Key="Star.LabelMediumLineHeight">20</sys:Double>
+  <FontWeight x:Key="Star.LabelMediumFontWeight">Medium</FontWeight>
+  <sys:Double x:Key="Star.LabelSmallFontSize">12</sys:Double>
+  <sys:Double x:Key="Star.LabelSmallLineHeight">16</sys:Double>
+  <FontWeight x:Key="Star.LabelSmallFontWeight">Medium</FontWeight>
+  <sys:Double x:Key="Star.MonoFontSize">12</sys:Double>
+  <sys:Double x:Key="Star.MonoLineHeight">20</sys:Double>
+  <FontWeight x:Key="Star.MonoFontWeight">Normal</FontWeight>
+  <Color x:Key="Star.SurfacePage.Color">#FFEEEEF2</Color>
+  <SolidColorBrush x:Key="Star.SurfacePage" Color="#FFEEEEF2"/>
+  <Color x:Key="Star.SurfaceDefault.Color">#FFFFFFFF</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDefault" Color="#FFFFFFFF"/>
+  <Color x:Key="Star.SurfaceDefaultSecondary.Color">#FFF4F4F8</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDefaultSecondary" Color="#FFF4F4F8"/>
+  <Color x:Key="Star.SurfaceDefaultHover.Color">#FFF4F4F8</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDefaultHover" Color="#FFF4F4F8"/>
+  <Color x:Key="Star.SurfaceDefaultPressed.Color">#FFEEEEF2</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDefaultPressed" Color="#FFEEEEF2"/>
+  <Color x:Key="Star.SurfaceActionFrom.Color">#FFFFC933</Color>
+  <SolidColorBrush x:Key="Star.SurfaceActionFrom" Color="#FFFFC933"/>
+  <Color x:Key="Star.SurfaceActionTo.Color">#FFEF7000</Color>
+  <SolidColorBrush x:Key="Star.SurfaceActionTo" Color="#FFEF7000"/>
+  <Color x:Key="Star.SurfaceActionLight.Color">#FFFCE0A0</Color>
+  <SolidColorBrush x:Key="Star.SurfaceActionLight" Color="#FFFCE0A0"/>
+  <Color x:Key="Star.SurfaceActionLightest.Color">#FFFFF3D7</Color>
+  <SolidColorBrush x:Key="Star.SurfaceActionLightest" Color="#FFFFF3D7"/>
+  <Color x:Key="Star.SurfaceSuccess.Color">#FFE8F7EA</Color>
+  <SolidColorBrush x:Key="Star.SurfaceSuccess" Color="#FFE8F7EA"/>
+  <Color x:Key="Star.SurfaceWarning.Color">#FFFFF0E0</Color>
+  <SolidColorBrush x:Key="Star.SurfaceWarning" Color="#FFFFF0E0"/>
+  <Color x:Key="Star.SurfaceError.Color">#FFFFEFED</Color>
+  <SolidColorBrush x:Key="Star.SurfaceError" Color="#FFFFEFED"/>
+  <Color x:Key="Star.SurfaceInformation.Color">#FFEAF3FF</Color>
+  <SolidColorBrush x:Key="Star.SurfaceInformation" Color="#FFEAF3FF"/>
+  <Color x:Key="Star.SurfaceNeutral.Color">#1414141A</Color>
+  <SolidColorBrush x:Key="Star.SurfaceNeutral" Color="#1414141A"/>
+  <Color x:Key="Star.SurfaceNeutralHover.Color">#2414141A</Color>
+  <SolidColorBrush x:Key="Star.SurfaceNeutralHover" Color="#2414141A"/>
+  <Color x:Key="Star.SurfaceNeutralPressed.Color">#3314141A</Color>
+  <SolidColorBrush x:Key="Star.SurfaceNeutralPressed" Color="#3314141A"/>
+  <Color x:Key="Star.SurfaceNavHover.Color">#FFF4F4F8</Color>
+  <SolidColorBrush x:Key="Star.SurfaceNavHover" Color="#FFF4F4F8"/>
+  <Color x:Key="Star.SurfaceAction.Color">#FFEF7000</Color>
+  <SolidColorBrush x:Key="Star.SurfaceAction" Color="#FFEF7000"/>
+  <Color x:Key="Star.SurfaceActionHover.Color">#FFD16100</Color>
+  <SolidColorBrush x:Key="Star.SurfaceActionHover" Color="#FFD16100"/>
+  <Color x:Key="Star.SurfaceActionPressed.Color">#FFA94E00</Color>
+  <SolidColorBrush x:Key="Star.SurfaceActionPressed" Color="#FFA94E00"/>
+  <Color x:Key="Star.SurfaceActionSubtle.Color">#FFFFDAC7</Color>
+  <SolidColorBrush x:Key="Star.SurfaceActionSubtle" Color="#FFFFDAC7"/>
+  <Color x:Key="Star.SurfaceActionSubtleHover.Color">#FFFFC1A0</Color>
+  <SolidColorBrush x:Key="Star.SurfaceActionSubtleHover" Color="#FFFFC1A0"/>
+  <Color x:Key="Star.SurfaceActionSubtlePressed.Color">#FFFFB185</Color>
+  <SolidColorBrush x:Key="Star.SurfaceActionSubtlePressed" Color="#FFFFB185"/>
+  <Color x:Key="Star.SurfaceSelected.Color">#FFFFF0E8</Color>
+  <SolidColorBrush x:Key="Star.SurfaceSelected" Color="#FFFFF0E8"/>
+  <Color x:Key="Star.SurfaceSelectedHover.Color">#FFFFE5D8</Color>
+  <SolidColorBrush x:Key="Star.SurfaceSelectedHover" Color="#FFFFE5D8"/>
+  <Color x:Key="Star.SurfaceDanger.Color">#FFEE0012</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDanger" Color="#FFEE0012"/>
+  <Color x:Key="Star.SurfaceDangerHover.Color">#FFCB000D</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDangerHover" Color="#FFCB000D"/>
+  <Color x:Key="Star.SurfaceDangerPressed.Color">#FFAD0009</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDangerPressed" Color="#FFAD0009"/>
+  <Color x:Key="Star.SurfaceDangerSubtle.Color">#FFFFD9D3</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDangerSubtle" Color="#FFFFD9D3"/>
+  <Color x:Key="Star.SurfaceDangerSubtleHover.Color">#FFFFBFB6</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDangerSubtleHover" Color="#FFFFBFB6"/>
+  <Color x:Key="Star.SurfaceDangerSubtlePressed.Color">#FFFFAEA2</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDangerSubtlePressed" Color="#FFFFAEA2"/>
+  <Color x:Key="Star.SurfaceDisabled.Color">#FFE6E6EC</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDisabled" Color="#FFE6E6EC"/>
+  <Color x:Key="Star.SurfaceInverse.Color">#FF14141A</Color>
+  <SolidColorBrush x:Key="Star.SurfaceInverse" Color="#FF14141A"/>
+  <Color x:Key="Star.SurfaceInverseHover.Color">#FF30303A</Color>
+  <SolidColorBrush x:Key="Star.SurfaceInverseHover" Color="#FF30303A"/>
+  <Color x:Key="Star.SurfaceInversePressed.Color">#FF494955</Color>
+  <SolidColorBrush x:Key="Star.SurfaceInversePressed" Color="#FF494955"/>
+  <Color x:Key="Star.SurfaceInverseRaised.Color">#FF30303A</Color>
+  <SolidColorBrush x:Key="Star.SurfaceInverseRaised" Color="#FF30303A"/>
+  <Color x:Key="Star.SurfaceScrollThumb.Color">#1F000000</Color>
+  <SolidColorBrush x:Key="Star.SurfaceScrollThumb" Color="#1F000000"/>
+  <Color x:Key="Star.SurfaceScrollThumbHover.Color">#66000000</Color>
+  <SolidColorBrush x:Key="Star.SurfaceScrollThumbHover" Color="#66000000"/>
+  <Color x:Key="Star.SurfaceScrollThumbPressed.Color">#7A000000</Color>
+  <SolidColorBrush x:Key="Star.SurfaceScrollThumbPressed" Color="#7A000000"/>
+  <Color x:Key="Star.SurfaceSkeleton.Color">#1F14141A</Color>
+  <SolidColorBrush x:Key="Star.SurfaceSkeleton" Color="#1F14141A"/>
+  <Color x:Key="Star.SurfaceDecorative1.Color">#FFC7F7F0</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDecorative1" Color="#FFC7F7F0"/>
+  <Color x:Key="Star.SurfaceDecorative2.Color">#FFEBE9F7</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDecorative2" Color="#FFEBE9F7"/>
+  <Color x:Key="Star.SurfaceDecorative3.Color">#FFF7E4F5</Color>
+  <SolidColorBrush x:Key="Star.SurfaceDecorative3" Color="#FFF7E4F5"/>
+  <Color x:Key="Star.BorderDefault.Color">#FFE6E6EC</Color>
+  <SolidColorBrush x:Key="Star.BorderDefault" Color="#FFE6E6EC"/>
+  <Color x:Key="Star.BorderStrong.Color">#FF888896</Color>
+  <SolidColorBrush x:Key="Star.BorderStrong" Color="#FF888896"/>
+  <Color x:Key="Star.BorderFocus.Color">#FFD16100</Color>
+  <SolidColorBrush x:Key="Star.BorderFocus" Color="#FFD16100"/>
+  <Color x:Key="Star.BorderAction.Color">#FFD16100</Color>
+  <SolidColorBrush x:Key="Star.BorderAction" Color="#FFD16100"/>
+  <Color x:Key="Star.BorderSuccess.Color">#FF1E9A41</Color>
+  <SolidColorBrush x:Key="Star.BorderSuccess" Color="#FF1E9A41"/>
+  <Color x:Key="Star.BorderWarning.Color">#FFBF7600</Color>
+  <SolidColorBrush x:Key="Star.BorderWarning" Color="#FFBF7600"/>
+  <Color x:Key="Star.BorderError.Color">#FFEE0012</Color>
+  <SolidColorBrush x:Key="Star.BorderError" Color="#FFEE0012"/>
+  <Color x:Key="Star.BorderInformation.Color">#FF3586E6</Color>
+  <SolidColorBrush x:Key="Star.BorderInformation" Color="#FF3586E6"/>
+  <Color x:Key="Star.BorderImage.Color">#1A000000</Color>
+  <SolidColorBrush x:Key="Star.BorderImage" Color="#1A000000"/>
+  <Color x:Key="Star.BorderFocusInverse.Color">#FFFFFFFF</Color>
+  <SolidColorBrush x:Key="Star.BorderFocusInverse" Color="#FFFFFFFF"/>
+  <Color x:Key="Star.TextHeading.Color">#FF14141A</Color>
+  <SolidColorBrush x:Key="Star.TextHeading" Color="#FF14141A"/>
+  <Color x:Key="Star.TextBody.Color">#FF30303A</Color>
+  <SolidColorBrush x:Key="Star.TextBody" Color="#FF30303A"/>
+  <Color x:Key="Star.TextCaption.Color">#FF6B6B78</Color>
+  <SolidColorBrush x:Key="Star.TextCaption" Color="#FF6B6B78"/>
+  <Color x:Key="Star.TextPlaceholder.Color">#FF6B6B78</Color>
+  <SolidColorBrush x:Key="Star.TextPlaceholder" Color="#FF6B6B78"/>
+  <Color x:Key="Star.TextOnAction.Color">#FFFFFFFF</Color>
+  <SolidColorBrush x:Key="Star.TextOnAction" Color="#FFFFFFFF"/>
+  <Color x:Key="Star.TextOnActionSecondary.Color">#FF773400</Color>
+  <SolidColorBrush x:Key="Star.TextOnActionSecondary" Color="#FF773400"/>
+  <Color x:Key="Star.TextError.Color">#FFCB000D</Color>
+  <SolidColorBrush x:Key="Star.TextError" Color="#FFCB000D"/>
+  <Color x:Key="Star.TextAction.Color">#FFA94E00</Color>
+  <SolidColorBrush x:Key="Star.TextAction" Color="#FFA94E00"/>
+  <Color x:Key="Star.TextActionHover.Color">#FF773400</Color>
+  <SolidColorBrush x:Key="Star.TextActionHover" Color="#FF773400"/>
+  <Color x:Key="Star.TextSuccess.Color">#FF128035</Color>
+  <SolidColorBrush x:Key="Star.TextSuccess" Color="#FF128035"/>
+  <Color x:Key="Star.TextWarning.Color">#FF955B01</Color>
+  <SolidColorBrush x:Key="Star.TextWarning" Color="#FF955B01"/>
+  <Color x:Key="Star.TextInformation.Color">#FF0F69C6</Color>
+  <SolidColorBrush x:Key="Star.TextInformation" Color="#FF0F69C6"/>
+  <Color x:Key="Star.TextOnActionSubtle.Color">#FF572500</Color>
+  <SolidColorBrush x:Key="Star.TextOnActionSubtle" Color="#FF572500"/>
+  <Color x:Key="Star.TextOnDanger.Color">#FFFFFFFF</Color>
+  <SolidColorBrush x:Key="Star.TextOnDanger" Color="#FFFFFFFF"/>
+  <Color x:Key="Star.TextOnDangerSubtle.Color">#FF900006</Color>
+  <SolidColorBrush x:Key="Star.TextOnDangerSubtle" Color="#FF900006"/>
+  <Color x:Key="Star.TextDisabled.Color">#FF888896</Color>
+  <SolidColorBrush x:Key="Star.TextDisabled" Color="#FF888896"/>
+  <Color x:Key="Star.TextOnInverse.Color">#FFFFFFFF</Color>
+  <SolidColorBrush x:Key="Star.TextOnInverse" Color="#FFFFFFFF"/>
+  <Color x:Key="Star.TextOnInverseSecondary.Color">#FFADADB9</Color>
+  <SolidColorBrush x:Key="Star.TextOnInverseSecondary" Color="#FFADADB9"/>
+  <Color x:Key="Star.TextOnInverseDisabled.Color">#FF888896</Color>
+  <SolidColorBrush x:Key="Star.TextOnInverseDisabled" Color="#FF888896"/>
+  <Color x:Key="Star.TextOnDecorative1.Color">#FF005750</Color>
+  <SolidColorBrush x:Key="Star.TextOnDecorative1" Color="#FF005750"/>
+  <Color x:Key="Star.TextOnDecorative2.Color">#FF4C378F</Color>
+  <SolidColorBrush x:Key="Star.TextOnDecorative2" Color="#FF4C378F"/>
+  <Color x:Key="Star.TextOnDecorative3.Color">#FF6B3067</Color>
+  <SolidColorBrush x:Key="Star.TextOnDecorative3" Color="#FF6B3067"/>
+  <Color x:Key="Star.IconDefault.Color">#FF6B6B78</Color>
+  <SolidColorBrush x:Key="Star.IconDefault" Color="#FF6B6B78"/>
+  <Color x:Key="Star.IconSuccess.Color">#FF1E9A41</Color>
+  <SolidColorBrush x:Key="Star.IconSuccess" Color="#FF1E9A41"/>
+  <Color x:Key="Star.IconWarning.Color">#FFBF7600</Color>
+  <SolidColorBrush x:Key="Star.IconWarning" Color="#FFBF7600"/>
+  <Color x:Key="Star.IconAction.Color">#FFD16100</Color>
+  <SolidColorBrush x:Key="Star.IconAction" Color="#FFD16100"/>
+  <Color x:Key="Star.IconOnAction.Color">#FFFFFFFF</Color>
+  <SolidColorBrush x:Key="Star.IconOnAction" Color="#FFFFFFFF"/>
+  <Color x:Key="Star.IconError.Color">#FFEE0012</Color>
+  <SolidColorBrush x:Key="Star.IconError" Color="#FFEE0012"/>
+  <Color x:Key="Star.IconInformation.Color">#FF3586E6</Color>
+  <SolidColorBrush x:Key="Star.IconInformation" Color="#FF3586E6"/>
+  <Color x:Key="Star.IconStrong.Color">#FF30303A</Color>
+  <SolidColorBrush x:Key="Star.IconStrong" Color="#FF30303A"/>
+  <Color x:Key="Star.IconOnActionSubtle.Color">#FF572500</Color>
+  <SolidColorBrush x:Key="Star.IconOnActionSubtle" Color="#FF572500"/>
+  <Color x:Key="Star.IconOnDanger.Color">#FFFFFFFF</Color>
+  <SolidColorBrush x:Key="Star.IconOnDanger" Color="#FFFFFFFF"/>
+  <Color x:Key="Star.IconOnDangerSubtle.Color">#FF900006</Color>
+  <SolidColorBrush x:Key="Star.IconOnDangerSubtle" Color="#FF900006"/>
+  <Color x:Key="Star.IconDisabled.Color">#FF888896</Color>
+  <SolidColorBrush x:Key="Star.IconDisabled" Color="#FF888896"/>
+  <SolidColorBrush x:Key="Star.EffectRaised.Ring" Color="#0D000000"/>
+  <DropShadowEffect x:Key="Star.EffectRaised" Color="#000000" Opacity="0.04" BlurRadius="4" ShadowDepth="2" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectOverlay.Ring" Color="#0F000000"/>
+  <DropShadowEffect x:Key="Star.EffectOverlay" Color="#14141A" Opacity="0.28" BlurRadius="28" ShadowDepth="12" Direction="270"/>
+  <Color x:Key="Star.EffectGlowAction.Color">#B3EF7000</Color>
+  <SolidColorBrush x:Key="Star.EffectGlowAction" Color="#B3EF7000"/>
+  <Color x:Key="Star.EffectHighlight.Color">#80FFFFFF</Color>
+  <SolidColorBrush x:Key="Star.EffectHighlight" Color="#80FFFFFF"/>
+  <Color x:Key="Star.EffectHoverAction.Color">#33FFFFFF</Color>
+  <SolidColorBrush x:Key="Star.EffectHoverAction" Color="#33FFFFFF"/>
+  <Color x:Key="Star.EffectPressedAction.Color">#1F3F1800</Color>
+  <SolidColorBrush x:Key="Star.EffectPressedAction" Color="#1F3F1800"/>
+  <Color x:Key="Star.EffectScrim.Color">#6614141A</Color>
+  <SolidColorBrush x:Key="Star.EffectScrim" Color="#6614141A"/>
+  <Color x:Key="Star.EffectSkeletonShine.Color">#B3FFFFFF</Color>
+  <SolidColorBrush x:Key="Star.EffectSkeletonShine" Color="#B3FFFFFF"/>
+  <SolidColorBrush x:Key="Star.EffectActionRaised.Ring" Color="#00000000"/>
+  <DropShadowEffect x:Key="Star.EffectActionRaised" Color="#3F1800" Opacity="0.35" BlurRadius="2" ShadowDepth="1" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectActionPressed.Ring" Color="#00000000"/>
+  <DropShadowEffect x:Key="Star.EffectActionPressed" Color="#000000" Opacity="0" BlurRadius="0" ShadowDepth="0" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectDangerRaised.Ring" Color="#00000000"/>
+  <DropShadowEffect x:Key="Star.EffectDangerRaised" Color="#2F0403" Opacity="0.35" BlurRadius="2" ShadowDepth="1" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectDangerPressed.Ring" Color="#00000000"/>
+  <DropShadowEffect x:Key="Star.EffectDangerPressed" Color="#000000" Opacity="0" BlurRadius="0" ShadowDepth="0" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectInverseRaised.Ring" Color="#00000000"/>
+  <DropShadowEffect x:Key="Star.EffectInverseRaised" Color="#000000" Opacity="0.35" BlurRadius="2" ShadowDepth="1" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectInversePressed.Ring" Color="#00000000"/>
+  <DropShadowEffect x:Key="Star.EffectInversePressed" Color="#000000" Opacity="0" BlurRadius="0" ShadowDepth="0" Direction="270"/>
+</ResourceDictionary>

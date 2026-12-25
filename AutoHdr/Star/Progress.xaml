@@ -1,0 +1,326 @@
+<!-- Индикаторы ожидания Star для WPF: полоса, крутилка, кольцо с долей и скелет. Описание — progress.md
+     shortcut: длительности петель 0,7, 1,4 и 1,6 с и мерцание до 0,4 — числами, токенов для петель нет
+     Если в Windows выключена анимация, вращение и бег сменяет мерцание прозрачности
+     Нужны ресурсы dist/xaml/Star.Light.xaml или Star.Dark.xaml -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- Полоса. Доля — Value, без доли — IsIndeterminate="True". Ошибка — Foreground="{DynamicResource Star.BorderError}" -->
+  <Style x:Key="Star.Progress" TargetType="ProgressBar">
+    <Style.Resources>
+      <!-- Скругление в половину высоты: Star.BorderRadiusFull на вытянутой полосе даёт веретено -->
+      <CornerRadius x:Key="Star.Progress.Radius">2</CornerRadius>
+    </Style.Resources>
+    <Setter Property="Height" Value="4"/>
+    <Setter Property="MinWidth" Value="48"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.IconAction}"/>
+    <Setter Property="Background" Value="{DynamicResource Star.BorderDefault}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <Border x:Name="PART_Track" CornerRadius="{DynamicResource Star.Progress.Radius}" Background="{TemplateBinding Background}"/>
+            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="{DynamicResource Star.Progress.Radius}" Background="{TemplateBinding Foreground}"/>
+            <!-- Без доли: отрезок 40 % — это маска на всю ширину, она ездит в долях ширины, и пиксели знать не нужно -->
+            <Border x:Name="Run" Visibility="Collapsed" CornerRadius="{DynamicResource Star.Progress.Radius}" Background="{TemplateBinding Foreground}">
+              <Border.OpacityMask>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                  <LinearGradientBrush.RelativeTransform>
+                    <TranslateTransform X="0.3"/>
+                  </LinearGradientBrush.RelativeTransform>
+                  <GradientStop Color="Transparent" Offset="0"/>
+                  <GradientStop Color="Black" Offset="0"/>
+                  <GradientStop Color="Black" Offset="0.4"/>
+                  <GradientStop Color="Transparent" Offset="0.4"/>
+                </LinearGradientBrush>
+              </Border.OpacityMask>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsIndeterminate" Value="True">
+              <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="Run" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding IsIndeterminate, RelativeSource={RelativeSource Self}}" Value="True"/>
+                <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True"/>
+              </MultiDataTrigger.Conditions>
+              <MultiDataTrigger.EnterActions>
+                <BeginStoryboard x:Name="Go">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Run" Storyboard.TargetProperty="(UIElement.OpacityMask).(Brush.RelativeTransform).(TranslateTransform.X)" From="-0.4" To="1" Duration="0:0:1.4" RepeatBehavior="Forever"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </MultiDataTrigger.EnterActions>
+              <MultiDataTrigger.ExitActions>
+                <RemoveStoryboard BeginStoryboardName="Go"/>
+              </MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
+            <!-- Без анимации: полоса целиком и мерцает -->
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding IsIndeterminate, RelativeSource={RelativeSource Self}}" Value="True"/>
+                <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="False"/>
+              </MultiDataTrigger.Conditions>
+              <Setter TargetName="Run" Property="OpacityMask" Value="{x:Null}"/>
+              <MultiDataTrigger.EnterActions>
+                <BeginStoryboard x:Name="Pulse">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Run" Storyboard.TargetProperty="Opacity" From="1" To="0.4" Duration="0:0:1.4" AutoReverse="True" RepeatBehavior="Forever"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </MultiDataTrigger.EnterActions>
+              <MultiDataTrigger.ExitActions>
+                <RemoveStoryboard BeginStoryboardName="Pulse"/>
+              </MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Star.Progress.Large" TargetType="ProgressBar" BasedOn="{StaticResource Star.Progress}">
+    <Style.Resources>
+      <CornerRadius x:Key="Star.Progress.Radius">4</CornerRadius>
+    </Style.Resources>
+    <Setter Property="Height" Value="8"/>
+  </Style>
+
+  <!-- Крутилка: кольцо без четверти. Штрихи Dash заданы в толщинах: длина окружности по середине обводки, три четверти и четверть -->
+  <Style x:Key="Star.Progress.Spinner" TargetType="ProgressBar">
+    <Style.Resources>
+      <DoubleCollection x:Key="Star.Progress.Dash">25.92,8.64</DoubleCollection>
+      <sys:Double x:Key="Star.Progress.Stroke">2</sys:Double>
+    </Style.Resources>
+    <Setter Property="Width" Value="24"/>
+    <Setter Property="Height" Value="24"/>
+    <Setter Property="IsIndeterminate" Value="True"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.IconAction}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid x:Name="Spin" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+              <RotateTransform/>
+            </Grid.RenderTransform>
+            <!-- Штрих идёт от трёх часов, поворот на 45° ставит разрыв справа, как в вебе -->
+            <Ellipse x:Name="Arc" Stroke="{TemplateBinding Foreground}" StrokeThickness="{DynamicResource Star.Progress.Stroke}"
+                     StrokeDashArray="{DynamicResource Star.Progress.Dash}" StrokeDashCap="Flat" RenderTransformOrigin="0.5,0.5">
+              <Ellipse.RenderTransform>
+                <RotateTransform Angle="45"/>
+              </Ellipse.RenderTransform>
+            </Ellipse>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True"/>
+              </MultiDataTrigger.Conditions>
+              <MultiDataTrigger.EnterActions>
+                <BeginStoryboard x:Name="Go">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="360" Duration="0:0:1" RepeatBehavior="Forever"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </MultiDataTrigger.EnterActions>
+              <MultiDataTrigger.ExitActions>
+                <RemoveStoryboard BeginStoryboardName="Go"/>
+              </MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="False"/>
+              </MultiDataTrigger.Conditions>
+              <!-- Замершая крутилка выглядит зависшей: круг замыкается и мерцает -->
+              <Setter TargetName="Arc" Property="StrokeDashArray" Value="{x:Null}"/>
+              <MultiDataTrigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="Opacity" From="1" To="0.4" Duration="0:0:1.4" AutoReverse="True" RepeatBehavior="Forever"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </MultiDataTrigger.EnterActions>
+            </MultiDataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Star.Progress.Spinner.Small" TargetType="ProgressBar" BasedOn="{StaticResource Star.Progress.Spinner}">
+    <Style.Resources>
+      <DoubleCollection x:Key="Star.Progress.Dash">16.49,5.5</DoubleCollection>
+    </Style.Resources>
+    <Setter Property="Width" Value="16"/>
+    <Setter Property="Height" Value="16"/>
+  </Style>
+  <Style x:Key="Star.Progress.Spinner.Large" TargetType="ProgressBar" BasedOn="{StaticResource Star.Progress.Spinner}">
+    <Style.Resources>
+      <DoubleCollection x:Key="Star.Progress.Dash">21.21,7.07</DoubleCollection>
+      <sys:Double x:Key="Star.Progress.Stroke">4</sys:Double>
+    </Style.Resources>
+    <Setter Property="Width" Value="40"/>
+    <Setter Property="Height" Value="40"/>
+  </Style>
+
+  <!-- Кольцо с долей и таймер. Доля — Value, в середине — Tag.
+       Без конвертера: дорожка PART_Track шириной в окружность, выраженную в толщинах обводки. ProgressBar сам даёт PART_Indicator долю этой ширины,
+       остаток достаётся соседу Rest, и его ширина — ровно StrokeDashOffset дуги
+       shortcut: дуга меняется сразу, без роста за 300 мс: анимировать привязанную ширину без кода нечем -->
+  <Style x:Key="Star.Progress.Ring" TargetType="ProgressBar">
+    <Style.Resources>
+      <sys:Double x:Key="Star.Progress.Length">34.558</sys:Double>
+      <DoubleCollection x:Key="Star.Progress.Dash">34.558,34.558</DoubleCollection>
+      <sys:Double x:Key="Star.Progress.Stroke">8</sys:Double>
+      <PenLineCap x:Key="Star.Progress.Cap">Flat</PenLineCap>
+      <Visibility x:Key="Star.Progress.Inside">Visible</Visibility>
+    </Style.Resources>
+    <Setter Property="Width" Value="96"/>
+    <Setter Property="Height" Value="96"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.IconAction}"/>
+    <Setter Property="Background" Value="{DynamicResource Star.BorderDefault}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Star.FontFamilyBody}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.H4FontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.H4FontWeight}"/>
+    <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <DockPanel Visibility="Hidden" HorizontalAlignment="Left" VerticalAlignment="Top" UseLayoutRounding="False"
+                       Width="{DynamicResource Star.Progress.Length}" Height="1">
+              <FrameworkElement x:Name="PART_Indicator" DockPanel.Dock="Left" HorizontalAlignment="Left"/>
+              <FrameworkElement x:Name="Rest"/>
+            </DockPanel>
+            <FrameworkElement x:Name="PART_Track" Visibility="Hidden" HorizontalAlignment="Left" Height="1" UseLayoutRounding="False"
+                              Width="{DynamicResource Star.Progress.Length}"/>
+            <Ellipse Stroke="{TemplateBinding Background}" StrokeThickness="{DynamicResource Star.Progress.Stroke}"/>
+            <Ellipse x:Name="Arc" Stroke="{TemplateBinding Foreground}" StrokeThickness="{DynamicResource Star.Progress.Stroke}"
+                     StrokeDashArray="{DynamicResource Star.Progress.Dash}" StrokeDashOffset="{Binding ActualWidth, ElementName=Rest}"
+                     StrokeDashCap="{DynamicResource Star.Progress.Cap}" RenderTransformOrigin="0.5,0.5">
+              <Ellipse.RenderTransform>
+                <RotateTransform Angle="-90"/>
+              </Ellipse.RenderTransform>
+            </Ellipse>
+            <ContentPresenter Content="{TemplateBinding Tag}" Visibility="{DynamicResource Star.Progress.Inside}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                              TextElement.Foreground="{DynamicResource Star.TextHeading}"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <!-- При нулевой доле круглый конец штриха оставил бы точку -->
+            <Trigger Property="Value" Value="0">
+              <Setter TargetName="Arc" Property="Visibility" Value="Hidden"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Star.Progress.Ring.Small" TargetType="ProgressBar" BasedOn="{StaticResource Star.Progress.Ring}">
+    <Style.Resources>
+      <sys:Double x:Key="Star.Progress.Length">15.708</sys:Double>
+      <DoubleCollection x:Key="Star.Progress.Dash">15.708,15.708</DoubleCollection>
+      <sys:Double x:Key="Star.Progress.Stroke">4</sys:Double>
+      <Visibility x:Key="Star.Progress.Inside">Collapsed</Visibility>
+    </Style.Resources>
+    <Setter Property="Width" Value="24"/>
+    <Setter Property="Height" Value="24"/>
+  </Style>
+  <Style x:Key="Star.Progress.Ring.Large" TargetType="ProgressBar" BasedOn="{StaticResource Star.Progress.Ring}">
+    <Style.Resources>
+      <sys:Double x:Key="Star.Progress.Length">59.690</sys:Double>
+      <DoubleCollection x:Key="Star.Progress.Dash">59.690,59.690</DoubleCollection>
+      <sys:Double x:Key="Star.Progress.Stroke">12</sys:Double>
+      <PenLineCap x:Key="Star.Progress.Cap">Round</PenLineCap>
+    </Style.Resources>
+    <Setter Property="Width" Value="240"/>
+    <Setter Property="Height" Value="240"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.H1FontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.H1FontWeight}"/>
+  </Style>
+
+  <!-- Скелет: Control, а не ProgressBar — диктору он не нужен. Размер задаёт разметка; .Text и .TextSmall встают вместо строк 14/20 и 12/16 -->
+  <Style x:Key="Star.Progress.Skeleton" TargetType="Control">
+    <Style.Resources>
+      <CornerRadius x:Key="Star.Progress.Radius">8</CornerRadius>
+    </Style.Resources>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Control">
+          <Grid x:Name="Root">
+            <Border CornerRadius="{DynamicResource Star.Progress.Radius}" Background="{DynamicResource Star.SurfaceSkeleton}"/>
+            <!-- Волна: в покое за левым краем -->
+            <Border x:Name="Wave" CornerRadius="{DynamicResource Star.Progress.Radius}">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                  <LinearGradientBrush.RelativeTransform>
+                    <TranslateTransform X="-1"/>
+                  </LinearGradientBrush.RelativeTransform>
+                  <GradientStop Color="Transparent" Offset="0"/>
+                  <GradientStop Color="{DynamicResource Star.EffectSkeletonShine.Color}" Offset="0.5"/>
+                  <GradientStop Color="Transparent" Offset="1"/>
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True"/>
+              </MultiDataTrigger.Conditions>
+              <MultiDataTrigger.EnterActions>
+                <BeginStoryboard x:Name="Go">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Wave" Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)" From="-1" To="1" Duration="0:0:1.4" RepeatBehavior="Forever"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </MultiDataTrigger.EnterActions>
+              <MultiDataTrigger.ExitActions>
+                <RemoveStoryboard BeginStoryboardName="Go"/>
+              </MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="False"/>
+              </MultiDataTrigger.Conditions>
+              <MultiDataTrigger.EnterActions>
+                <BeginStoryboard x:Name="Pulse">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="Opacity" From="1" To="0.4" Duration="0:0:1.4" RepeatBehavior="Forever" AutoReverse="True"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </MultiDataTrigger.EnterActions>
+              <MultiDataTrigger.ExitActions>
+                <RemoveStoryboard BeginStoryboardName="Pulse"/>
+              </MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Star.Progress.Skeleton.Text" TargetType="Control" BasedOn="{StaticResource Star.Progress.Skeleton}">
+    <Style.Resources>
+      <CornerRadius x:Key="Star.Progress.Radius">6</CornerRadius>
+    </Style.Resources>
+    <Setter Property="Height" Value="12"/>
+    <Setter Property="Margin" Value="0,4"/>
+  </Style>
+  <Style x:Key="Star.Progress.Skeleton.TextSmall" TargetType="Control" BasedOn="{StaticResource Star.Progress.Skeleton}">
+    <Style.Resources>
+      <CornerRadius x:Key="Star.Progress.Radius">4</CornerRadius>
+    </Style.Resources>
+    <Setter Property="Height" Value="8"/>
+    <Setter Property="Margin" Value="0,4"/>
+  </Style>
+  <!-- Капсула высотой 20: статус 64 и переключатель 36 в строке таблицы -->
+  <Style x:Key="Star.Progress.Skeleton.Pill" TargetType="Control" BasedOn="{StaticResource Star.Progress.Skeleton}">
+    <Style.Resources>
+      <CornerRadius x:Key="Star.Progress.Radius">10</CornerRadius>
+    </Style.Resources>
+    <Setter Property="Height" Value="20"/>
+  </Style>
+</ResourceDictionary>

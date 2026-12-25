@@ -1,0 +1,168 @@
+<!-- Всплывающее сообщение Star для WPF. Описание — toast.md
+     Стиль ставится на ContentControl: Content — текст, Tag — кнопка действия. Показ, время, стопка и живые области — код продукта
+     Нужны ресурсы dist/xaml/Star.Light.xaml или Star.Dark.xaml и Base.xaml -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- Подписи для диктора и подсказок. Продукт на другом языке перекрывает их в ресурсах приложения -->
+  <sys:String x:Key="Star.Toast.CloseText">Закрыть уведомление</sys:String>
+
+  <!-- «Закрыть»: тихая кнопка 28, крестик тише текста. Нажатие — команда ApplicationCommands.Close -->
+  <Style x:Key="Star.Toast.Close" TargetType="Button">
+    <Setter Property="Width" Value="28"/>
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.IconDefault}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Star.FocusVisual.Small}"/>
+    <Setter Property="AutomationProperties.Name" Value="{DynamicResource Star.Toast.CloseText}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Border x:Name="Hover" Opacity="0" CornerRadius="{DynamicResource Star.BorderRadiusSmall}" Background="{DynamicResource Star.SurfaceNeutral}"/>
+            <Border x:Name="Press" Opacity="0" CornerRadius="{DynamicResource Star.BorderRadiusSmall}" Background="{DynamicResource Star.SurfaceNeutralHover}"/>
+            <ContentControl Style="{StaticResource Star.Icon}" Content="{StaticResource Star.Icon.XBold}" HorizontalAlignment="Center"/>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsMouseOver" Value="True"/>
+                <Condition Property="IsPressed" Value="False"/>
+              </MultiTrigger.Conditions>
+              <MultiTrigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOn}"/></MultiTrigger.EnterActions>
+              <MultiTrigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.HoverOff}"/></MultiTrigger.ExitActions>
+            </MultiTrigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOn}"/></Trigger.EnterActions>
+              <Trigger.ExitActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PressOff}"/></Trigger.ExitActions>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Нейтральное: без значка -->
+  <Style x:Key="Star.Toast" TargetType="ContentControl">
+    <Style.Resources>
+      <!-- Без значка на его месте 4 px: вместе с полями получается 16, как в вебе -->
+      <Style x:Key="Star.Toast.Icon" TargetType="ContentControl">
+        <Setter Property="Width" Value="4"/>
+        <Setter Property="Focusable" Value="False"/>
+      </Style>
+      <Visibility x:Key="Star.Toast.CloseVisibility">Collapsed</Visibility>
+    </Style.Resources>
+    <Setter Property="MinWidth" Value="288"/>
+    <Setter Property="MaxWidth" Value="480"/>
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Foreground" Value="{DynamicResource Star.TextHeading}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Star.FontFamilyBody}"/>
+    <Setter Property="FontSize" Value="{DynamicResource Star.BodyMediumFontSize}"/>
+    <Setter Property="FontWeight" Value="{DynamicResource Star.BodyMediumFontWeight}"/>
+    <Setter Property="TextBlock.LineHeight" Value="{DynamicResource Star.BodyMediumLineHeight}"/>
+    <Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Grid x:Name="Root" SnapsToDevicePixels="True" RenderTransformOrigin="0.5,1">
+            <Grid.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Grid.RenderTransform>
+            <!-- Тень отдельным слоем, чтобы не мылить текст -->
+            <Border CornerRadius="{DynamicResource Star.BorderRadiusLarge}" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectOverlay}"/>
+            <Border CornerRadius="{DynamicResource Star.BorderRadiusLarge}" Background="{DynamicResource Star.SurfaceDefault}"
+                    BorderThickness="{DynamicResource Star.BorderWidthSmall}" BorderBrush="{DynamicResource Star.EffectOverlay.Ring}"/>
+            <DockPanel Margin="13,1,9,1">
+              <ContentControl x:Name="Icon" DockPanel.Dock="Left" Style="{DynamicResource Star.Toast.Icon}" RenderTransformOrigin="0.5,0.5">
+                <ContentControl.RenderTransform><TransformGroup><ScaleTransform/><RotateTransform/></TransformGroup></ContentControl.RenderTransform>
+              </ContentControl>
+              <Button x:Name="Close" DockPanel.Dock="Right" Style="{StaticResource Star.Toast.Close}" VerticalAlignment="Center"
+                      Command="ApplicationCommands.Close" CommandParameter="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+              <ContentPresenter x:Name="Action" DockPanel.Dock="Right" Content="{TemplateBinding Tag}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+              <!-- Правое поле 8 — зазор до кнопок; без кнопок вместе с 9 у края даёт 16 и обводку -->
+              <ContentPresenter Margin="0,8,8,8" VerticalAlignment="Center">
+                <!-- Строку в Content или Header ContentPresenter сам не переносит: стиль действует только внутри этого места -->
+                <ContentPresenter.Resources>
+                  <!-- 1 px справа: при масштабе 125 % округление ширины срезало бы последнюю букву -->
+                  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Padding" Value="0,0,1,0"/></Style>
+                </ContentPresenter.Resources>
+              </ContentPresenter>
+            </DockPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <!-- Без действия крестик есть только у ошибки: остальные уходят сами -->
+            <Trigger Property="Tag" Value="{x:Null}">
+              <Setter TargetName="Action" Property="Visibility" Value="Collapsed"/>
+              <Setter TargetName="Close" Property="Visibility" Value="{DynamicResource Star.Toast.CloseVisibility}"/>
+            </Trigger>
+            <!-- Появление: прозрачность — всегда, движение — если анимации Windows включены. Уход — код продукта.
+                 По видимости, а не по Loaded: у скрытого уведомления шаблона ещё нет, и анимация падала -->
+            <Trigger Property="IsVisible" Value="True">
+              <Trigger.EnterActions><BeginStoryboard>
+                <Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource Star.DurationFast}" EasingFunction="{StaticResource Star.EaseOut}"/>
+                </Storyboard>
+              </BeginStoryboard></Trigger.EnterActions>
+            </Trigger>
+            <!-- Плашка приходит живо, за ней через Star.DurationInstant иконка. KeyTime не берёт Duration из ресурсов: 0.05 и 0.3 — это instant и instant + medium -->
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True"/>
+                <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True"/>
+              </MultiDataTrigger.Conditions>
+              <MultiDataTrigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.Y)" From="16" To="0" Duration="{StaticResource Star.DurationMedium}" EasingFunction="{StaticResource Star.EasingLively}"/>
+                    <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" From="0.96" To="1" Duration="{StaticResource Star.DurationMedium}" EasingFunction="{StaticResource Star.EasingLively}"/>
+                    <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" From="0.96" To="1" Duration="{StaticResource Star.DurationMedium}" EasingFunction="{StaticResource Star.EasingLively}"/>
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Icon" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)">
+                      <DiscreteDoubleKeyFrame KeyTime="0" Value="0.25"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.05" Value="0.25"/>
+                      <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="1" EasingFunction="{StaticResource Star.EasingLively}"/>
+                    </DoubleAnimationUsingKeyFrames>
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Icon" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)">
+                      <DiscreteDoubleKeyFrame KeyTime="0" Value="0.25"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.05" Value="0.25"/>
+                      <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="1" EasingFunction="{StaticResource Star.EasingLively}"/>
+                    </DoubleAnimationUsingKeyFrames>
+                    <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Icon" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(RotateTransform.Angle)">
+                      <DiscreteDoubleKeyFrame KeyTime="0" Value="-48"/><DiscreteDoubleKeyFrame KeyTime="0:0:0.05" Value="-48"/>
+                      <EasingDoubleKeyFrame KeyTime="0:0:0.3" Value="0" EasingFunction="{StaticResource Star.EasingLively}"/>
+                    </DoubleAnimationUsingKeyFrames>
+                  </Storyboard>
+                </BeginStoryboard>
+              </MultiDataTrigger.EnterActions>
+            </MultiDataTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Star.Toast.Success" TargetType="ContentControl" BasedOn="{StaticResource Star.Toast}">
+    <Style.Resources>
+      <Style x:Key="Star.Toast.Icon" TargetType="ContentControl" BasedOn="{StaticResource Star.Icon}">
+        <Setter Property="Content" Value="{StaticResource Star.Icon.CheckCircleFill}"/>
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.IconSuccess}"/>
+      </Style>
+    </Style.Resources>
+  </Style>
+
+  <Style x:Key="Star.Toast.Error" TargetType="ContentControl" BasedOn="{StaticResource Star.Toast}">
+    <Style.Resources>
+      <Style x:Key="Star.Toast.Icon" TargetType="ContentControl" BasedOn="{StaticResource Star.Icon}">
+        <Setter Property="Content" Value="{StaticResource Star.Icon.WarningCircleFill}"/>
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Star.TextError}"/>
+      </Style>
+      <Visibility x:Key="Star.Toast.CloseVisibility">Visible</Visibility>
+    </Style.Resources>
+    <Setter Property="AutomationProperties.LiveSetting" Value="Assertive"/>
+  </Style>
+</ResourceDictionary>

@@ -2,5 +2,31 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnExplicitShutdown">
-    <Application.Resources />
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Star/ is a copy of the Star design system: do not edit it here, see CLAUDE.md. Theme.cs replaces the first dictionary, the order matters -->
+                <ResourceDictionary Source="Star/Star.Light.xaml" />
+                <ResourceDictionary Source="Star/Base.xaml" />
+                <ResourceDictionary Source="Star/ScrollBar.xaml" />
+                <ResourceDictionary Source="Star/Button.xaml" />
+                <ResourceDictionary Source="Star/Input.xaml" />
+                <ResourceDictionary Source="Star/Select.xaml" />
+                <ResourceDictionary Source="Star/Switch.xaml" />
+                <ResourceDictionary Source="Star/Kbd.xaml" />
+                <ResourceDictionary Source="Star/Tooltip.xaml" />
+                <ResourceDictionary Source="Star/TableRow.xaml" />
+                <ResourceDictionary Source="Star/Empty.xaml" />
+                <ResourceDictionary Source="Star/Progress.xaml" />
+                <ResourceDictionary Source="Star/Toast.xaml" />
+                <ResourceDictionary Source="Star/Dialog.xaml" />
+                <ResourceDictionary Source="Star/Menu.xaml" />
+                <ResourceDictionary Source="Star/Sidebar.xaml" />
+                <ResourceDictionary Source="Star/TitleBar.xaml" />
+                <ResourceDictionary Source="UI/Mascot.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <!-- Inter ships with the app: Star only names it -->
+            <FontFamily x:Key="Star.FontFamilyBody">pack://application:,,,/Assets/Fonts/#Inter, Segoe UI Variable Text, Segoe UI</FontFamily>
+        </ResourceDictionary>
+    </Application.Resources>
 </Application>

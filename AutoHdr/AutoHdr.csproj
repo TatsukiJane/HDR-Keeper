@@ -16,9 +16,9 @@
     <Product>Auto HDR</Product>
     <Description>Turns HDR and a monitor picture mode on in Windows when games start</Description>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
-    <!-- WPF0001: Fluent theme (ThemeMode), WFO5001: WinForms dark mode for the tray menu -->
+    <!-- WFO5001: WinForms dark mode for the tray menu -->
     <!-- WFO0003: DPI is set in the manifest on purpose, WPF manages it -->
-    <NoWarn>$(NoWarn);WPF0001;WFO5001;WFO0003;SYSLIB1054</NoWarn>
+    <NoWarn>$(NoWarn);WFO5001;WFO0003;SYSLIB1054</NoWarn>
     <!-- The tray runs with administrator rights, while DOTNET_STARTUP_HOOKS is set by a regular user -->
     <StartupHookSupport>false</StartupHookSupport>
   </PropertyGroup>
@@ -31,6 +31,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\Fonts\*.ttf" />
   </ItemGroup>
 
 </Project>

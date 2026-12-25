@@ -23,9 +23,9 @@ Auto HDR is not a driver, a game mod or an overlay. It does not inject anything 
    - **Steam**: whether the store page has the “HDR available” tag
    - **PCGamingWiki**: the HDR field in the game video settings table
    - **game files**: whether the game exe mentions HDR settings such as `HDR10` or `PaperWhite`. The files are only read, never changed
-3. **Choosing games.** If Steam or PCGamingWiki confirms HDR, **auto HDR** turns on for the game right away. For other games it is off, and one checkbox turns it on. Your own choice always wins and survives a recheck
+3. **Choosing games.** If Steam or PCGamingWiki confirms HDR, **auto HDR** turns on for the game right away. For other games it is off, and one switch turns it on. Your own choice always wins and survives a recheck
 4. **Watching for games.** Every 0.25 s the app compares the list of running processes with the previous one and reads the exe path of each new process. If the exe lies in the folder of a game with auto HDR, the game has started
-5. **Turning HDR on.** The app turns HDR on for the displays you checked, through the Windows display configuration API. It is the same switch as Settings → System → Display → Use HDR. The app remembers which displays it switched
+5. **Turning HDR on.** The app turns HDR on for the displays you chose, through the Windows display configuration API. It is the same switch as Settings → System → Display → Use HDR. The app remembers which displays it switched
 6. **Turning HDR off.** When all processes of the game exit, the app turns HDR off on those displays only. HDR that was already on before the game stays on. The list of switched displays is saved to disk, so HDR goes back to SDR even after a crash or a restart
 
 | HDR status | Meaning | Auto HDR by default |
@@ -35,17 +35,17 @@ Auto HDR is not a driver, a game mod or an overlay. It does not inject anything 
 | No | PCGamingWiki: HDR not supported | Off |
 | Unknown | No data | Off |
 
-HDR is switched only on displays with “Auto HDR” checked. The checkbox turns on by itself only for the first physical HDR monitor found. TVs (the name contains “TV”, “BRAVIA” or a TV brand), virtual displays (Parsec, SudoMaker) and all displays connected later are added with the checkbox off
+HDR is switched only on displays with “Auto HDR” on. The switch turns on by itself only for the first physical HDR monitor found. TVs (the name contains “TV”, “BRAVIA” or a TV brand), virtual displays (Parsec, SudoMaker) and all displays connected later are added with the switch off
 
 The app can also switch the monitor to a saved picture mode, for example one with local dimming, while a game runs. See [Monitor picture mode](#monitor-picture-mode)
 
 ## Is it safe
 
-Auto HDR changes one thing in Windows: the HDR on and off switch of the displays you checked
+Auto HDR changes one thing in Windows: the HDR on and off switch of the displays you chose
 
 **What it changes**
 
-- The HDR switch of checked displays, through the same Windows API the Settings app uses
+- The HDR switch of the displays you chose, through the same Windows API the Settings app uses
 - Only if you set up a game mode for a monitor: the monitor picture mode, over DDC/CI, the same channel the monitor maker apps use
 - Its own files in `%LOCALAPPDATA%\AutoHdr`: `settings.json`, `games.json`, `monitors.json` and `log.txt`
 - Only if you turn on “Start with Windows”: a copy of the app in `C:\Program Files\Auto HDR` and a Task Scheduler task named “AutoHDR Enabler”
@@ -53,7 +53,7 @@ Auto HDR changes one thing in Windows: the HDR on and off switch of the displays
 **What it does not touch**
 
 - Resolution, refresh rate, color profiles, HDR calibration and GPU driver settings
-- Monitor settings such as brightness: the app only selects one of the picture modes you set up on the monitor, and only for games with “Monitor mode” checked
+- Monitor settings such as brightness: the app only selects one of the picture modes you set up on the monitor, and only for games with “Monitor mode for games” turned on
 - Game files and game settings. Game exe files are only read, to look for HDR mentions
 - The registry. The app only reads where launchers keep their game lists
 - Other programs. No injection, no hooks, no reading of game memory. The app sees only the list of running processes and the paths of their exe files
@@ -100,7 +100,7 @@ Closing the window hides it to the tray. The tray icon shows the current mode: *
 
 ### Games that check HDR at launch
 
-Some games, such as Cyberpunk 2077, check for HDR in the first seconds and hide the HDR setting if HDR is not on yet. For them, check “Wait for HDR” next to the game
+Some games, such as Cyberpunk 2077, check for HDR in the first seconds and hide the HDR setting if HDR is not on yet. For them, turn on “Wait for HDR at launch” in the “⋯” menu of the game
 
 A fallback for Steam is the game launch options (Properties → Launch Options):
 
@@ -114,15 +114,15 @@ Then HDR turns on strictly before the game starts and turns off after all its pr
 
 Some monitors have several picture modes, for example with and without local dimming on a Mini LED monitor. Auto HDR can switch to the mode you want while a game or any other program runs, and switch back after it exits
 
-1. Set up the game mode once. On the Displays tab, click “Set up game mode” next to the monitor and follow three steps: select your everyday mode with the monitor buttons, then the game mode, then the everyday mode again. Close the monitor menu before each OK. The app reads the monitor settings at each step, finds the command that switches the whole mode and checks it, so the picture may flicker. The setup takes about a minute, and the monitor ends in the everyday mode. The row then shows the saved mode, for example “game mode: E0 = 6”
-2. On the Games tab, check “Monitor mode” for the games you want. The column appears once a game mode is set up. Programs that are not games can be added with “Add game”
+1. Set up the game mode once. In the Displays section, click “Set up game mode” next to the monitor and follow three steps: select your everyday mode with the monitor buttons, then the game mode, then the everyday mode again. Close the monitor menu before each click on Done. The app reads the monitor settings at each step, finds the command that switches the whole mode and checks it, so the picture may flicker. The setup takes about a minute, and the monitor ends in the everyday mode. The row then says that the game mode is set up
+2. In the Games section, turn on “Monitor mode for games” in the “⋯” menu of the games you want. The option appears once a game mode is set up. Programs that are not games can be added with “Add game” → “Choose a game file”
 
 The mode works on its own, without HDR, and together with it. When the game exits, the app restores the previous mode. If the monitor was already in the game mode, or you changed the mode yourself during the game, the app leaves it as is
 
 Requirements and limits:
 
 - DDC/CI must be on in the monitor menu. Close the monitor maker app during the setup and while you play: two apps talking to the monitor at once may interfere
-- Not every monitor can do this. The setup tells you if the monitor does not answer over DDC/CI, if its settings do not change between the modes, or if no single command switches the whole mode. Then nothing is saved and the “Monitor mode” column stays hidden
+- Not every monitor can do this. The setup tells you if the monitor does not answer over DDC/CI, if its settings do not change between the modes, or if no single command switches the whole mode. Then nothing is saved and the “Monitor mode for games” option stays hidden
 - During the setup the app writes to the monitor only values the monitor itself reported a moment before. Turn HDR off for the setup: in HDR the monitor overrides the mode brightness and colors
 - In HDR the monitor keeps the selected mode but applies its own HDR brightness and color settings on top. Checked on the Titan Army P275MS+
 
@@ -180,18 +180,18 @@ The source is available to read, but it is not open source. The license is [Poly
 
 Auto HDR — маленькое приложение для Windows 11, которое само включает HDR при запуске игры и возвращает SDR после выхода. На рабочем столе остаётся нормальный SDR, а HDR появляется только тогда, когда он нужен
 
-**Как работает.** Приложение находит игры в Steam, GOG, Epic, EA app, Ubisoft Connect, Xbox, Rockstar и в ваших папках и проверяет поддержку HDR по Steam, PCGamingWiki и файлам игры. Раз в 0,25 с оно смотрит список запущенных процессов. Когда стартует игра с авто-HDR, приложение включает HDR на отмеченных мониторах, а после выхода из игры выключает его. HDR, включённый до игры, остаётся включённым
+**Как работает.** Приложение находит игры в Steam, GOG, Epic, EA app, Ubisoft Connect, Xbox, Rockstar и в ваших папках и проверяет поддержку HDR по Steam, PCGamingWiki и файлам игры. Раз в 0,25 с оно смотрит список запущенных процессов. Когда стартует игра с авто-HDR, приложение включает HDR на выбранных мониторах, а после выхода из игры выключает его. HDR, включённый до игры, остаётся включённым
 
-**Режим монитора.** Приложение может на время игры или любой программы переключать монитор в сохранённый режим изображения, например с local dimming. Нажмите «Настроить режим для игр» во вкладке «Мониторы» и по подсказкам переключите кнопками монитора обычный режим, режим для игр и снова обычный: приложение само найдёт команду, которая переключает режим. Затем отметьте «Режим монитора» у нужных игр. Нужен включённый DDC/CI в меню монитора. Если монитор не умеет переключать режимы с компьютера, настройка об этом скажет и ничего не сохранит
+**Режим монитора.** Приложение может на время игры или любой программы переключать монитор в сохранённый режим изображения, например с local dimming. Нажмите «Настроить режим для игр» в разделе «Мониторы» и по подсказкам переключите кнопками монитора обычный режим, режим для игр и снова обычный: приложение само найдёт команду, которая переключает режим. Затем включите «Режим монитора» у нужных игр в разделе «Игры». Нужен включённый DDC/CI в меню монитора. Если монитор не умеет переключать режимы с компьютера, настройка об этом скажет и ничего не сохранит
 
 **Безопасность**
 
-- Приложение меняет в Windows только переключатель HDR на отмеченных мониторах, тот же, что в «Параметры → Система → Дисплей», и режим изображения монитора, если вы настроили режим для игр. Разрешение, частоту, цветовые профили и настройки драйвера оно не трогает
+- Приложение меняет в Windows только переключатель HDR на выбранных мониторах, тот же, что в «Параметры → Система → Дисплей», и режим изображения монитора, если вы настроили режим для игр. Разрешение, частоту, цветовые профили и настройки драйвера оно не трогает
 - В игры ничего не внедряет, файлы игр только читает, реестр только читает
 - В сеть ходит только в Steam Store и PCGamingWiki и передаёт номер игры в Steam или GOG либо её название, а при запуске спрашивает у GitHub номер последней версии. Ни телеметрии, ни аккаунтов, ни автообновлений. Проверку в интернете и проверку обновлений можно выключить в настройках
 - Права администратора нужны только для «Ждать HDR». Чтобы не было окна UAC при каждом входе, приложение запускается через планировщик заданий из `C:\Program Files\Auto HDR`, где его не может подменить обычная программа
 
-**Установка.** Скачайте `AutoHdr-<версия>-win-x64.zip` со страницы [Releases](https://github.com/TatsukiJane/Auto-HDR-Enabler/releases/latest) и распакуйте в любую папку. Ставить .NET не нужно. Программа не подписана, поэтому Windows может показать окно SmartScreen: нажмите «Подробнее», затем «Выполнить в любом случае». Во вкладке «Настройки» включите «Автозапуск при входе в Windows»
+**Установка.** Скачайте `AutoHdr-<версия>-win-x64.zip` со страницы [Releases](https://github.com/TatsukiJane/Auto-HDR-Enabler/releases/latest) и распакуйте в любую папку. Ставить .NET не нужно. Программа не подписана, поэтому Windows может показать окно SmartScreen: нажмите «Подробнее», затем «Выполнить в любом случае». В разделе «Настройки» включите «Автозапуск при входе в Windows»
 
 **Обновление.** При запуске приложение проверяет, нет ли на GitHub новой версии, и предлагает открыть страницу загрузки. Сами обновления оно не скачивает и не ставит. Распакуйте новый архив и запустите в его папке `AutoHdr.exe --install-task`, чтобы обновить копию в Program Files
 
