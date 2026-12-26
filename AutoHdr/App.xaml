@@ -23,7 +23,6 @@
                 <ResourceDictionary Source="Star/Menu.xaml" />
                 <ResourceDictionary Source="Star/Sidebar.xaml" />
                 <ResourceDictionary Source="Star/TitleBar.xaml" />
-                <ResourceDictionary Source="UI/Mascot.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <!-- Inter ships with the app: Star only names it -->
             <FontFamily x:Key="Star.FontFamilyBody">pack://application:,,,/Assets/Fonts/#Inter, Segoe UI Variable Text, Segoe UI</FontFamily>

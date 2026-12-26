@@ -38,9 +38,9 @@
             <Border x:Name="Hover" Opacity="0" CornerRadius="{Binding CornerRadius, ElementName=Plate}" Background="{DynamicResource Star.SurfaceNavHover}"/>
             <Grid x:Name="Select" Opacity="0">
               <!-- Тень на отдельном слое: на слое с текстом она его мылит -->
-              <Border CornerRadius="{Binding CornerRadius, ElementName=Plate}" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectRaised}"/>
+              <Border CornerRadius="{Binding CornerRadius, ElementName=Plate}" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectHardSubtle}"/>
               <Border x:Name="Plate" CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{DynamicResource Star.SurfaceDefault}"
-                      BorderThickness="1" BorderBrush="{DynamicResource Star.EffectRaised.Ring}"/>
+                      BorderThickness="1" BorderBrush="{DynamicResource Star.EffectHardSubtle.Ring}"/>
             </Grid>
             <DockPanel x:Name="Row" Margin="{TemplateBinding Padding}" VerticalAlignment="Center">
               <ContentControl x:Name="Icon" DockPanel.Dock="Left" Style="{StaticResource Star.Icon}" Margin="0,0,8,0"

@@ -103,7 +103,7 @@ public static class TaskInstaller
             <?xml version="1.0" encoding="UTF-16"?>
             <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
               <RegistrationInfo>
-                <Description>{Loc.T("Auto HDR: включает HDR при запуске игр и возвращает SDR после выхода", "Auto HDR: turns HDR on when games start and back to SDR after they exit")}</Description>
+                <Description>{Loc.T("HDR Keeper: включает HDR при запуске игр и возвращает SDR после выхода", "HDR Keeper: turns HDR on when games start and back to SDR after they exit")}</Description>
               </RegistrationInfo>
               <Triggers>
                 <LogonTrigger>

@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     readonly SettingsView settings;
     readonly LogView log;
     readonly UserControl[] views;
+    const double OpenWidth = 1280;
     bool closingForExit;
 
     public MainWindow(App app)
@@ -38,7 +39,7 @@ public partial class MainWindow : Window
             Theme.ApplyFrame(this);
             HwndSource.FromHwnd(new WindowInteropHelper(this).Handle).AddHook(TitleBarHook);
         };
-        PreviewMouseDown += (_, _) => LeaveField();
+        PreviewMouseDown += (_, e) => LeaveHighlight(e.OriginalSource);
 
         games = new GamesView(app);
         monitors = new MonitorsView(app);
@@ -61,30 +62,55 @@ public partial class MainWindow : Window
 
     public int SectionCount => views.Length;
 
-    void Section_Changed(object sender, SelectionChangedEventArgs e)
+    /// <summary>The window opens wide enough for the content to be centred, no matter how narrow it was made before. Its centre stays in place.</summary>
+    public void RestoreWidth()
     {
-        if (SelectedSection < 0) return;
-        Host.Content = views[SelectedSection];
-        Motion.Appear(Host);
+        var handle = new WindowInteropHelper(this).Handle;
+        if (handle == 0)
+        {
+            // Manual: the window is recreated in its old bounds after a language change
+            if (WindowStartupLocation != WindowStartupLocation.Manual) Width = Math.Min(OpenWidth, SystemParameters.WorkArea.Width);
+            return;
+        }
+        if (WindowState != WindowState.Normal || Width >= OpenWidth) return;
+        var screen = System.Windows.Forms.Screen.FromHandle(handle).WorkingArea;
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX, left = screen.Left / scale, room = screen.Width / scale;
+        double width = Math.Min(OpenWidth, room);
+        Left = Math.Clamp(Left - (width - Width) / 2, left, left + room - width);
+        Width = width;
     }
 
-    /// <summary>A click outside a text field takes the focus from it. The clicked control still gets the focus after that.</summary>
-    void LeaveField()
+    void Section_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (Keyboard.FocusedElement is TextBoxBase { IsMouseOver: false }) Root.Focus();
+        if (SelectedSection < 0) // Ctrl+click takes the selection off, but some section is always open
+        {
+            SelectedSection = Array.IndexOf(views, Host.Content);
+            return;
+        }
+        int old = Array.IndexOf(views, Host.Content);
+        if (old == SelectedSection) return;
+        Motion.Section(Host, SectionGhosts, () => Host.Content = views[SelectedSection], down: SelectedSection > old);
+    }
+
+    /// <summary>A click takes the focus and the row highlight away from everything else. The clicked control still gets the focus after that.</summary>
+    void LeaveHighlight(object source)
+    {
+        games.ClearSelection(source);
+        if (Keyboard.FocusedElement is UIElement { IsMouseOver: false } focused && focused != Root) Root.Focus();
     }
 
     // Windows handles clicks on the title bar itself, WPF does not see them
     nint TitleBarHook(nint window, int message, nint wParam, nint lParam, ref bool handled)
     {
-        if (message == 0xA1 /* WM_NCLBUTTONDOWN */ && Keyboard.FocusedElement is TextBoxBase) Root.Focus();
+        if (message == 0xA1 /* WM_NCLBUTTONDOWN */) LeaveHighlight(Root);
         return 0;
     }
 
     /// <summary>The empty sides of a wide window scroll the section too.</summary>
     void Panel_MouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if (e.Handled || Host.IsMouseOver || FindScroller(Host) is not { } scroller) return;
+        // OriginalSource: the event sent below comes back here if the list is at its end. Without the check it went round until the stack ran out
+        if (e.Handled || Host.IsMouseOver || e.OriginalSource is ScrollViewer || FindScroller(Host) is not { } scroller) return;
         e.Handled = true;
         scroller.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent });
     }
@@ -94,7 +120,7 @@ public partial class MainWindow : Window
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
         {
             var child = VisualTreeHelper.GetChild(parent, i);
-            if ((child as ScrollViewer ?? FindScroller(child)) is { } found) return found;
+            if ((child is ScrollViewer { ScrollableHeight: > 0 } scroller ? scroller : FindScroller(child)) is { } found) return found; // not the search box
         }
         return null;
     }
@@ -130,12 +156,11 @@ public partial class MainWindow : Window
 
         bool announce = StatusTitle.Text != "" && StatusTitle.Text != title;
         Motion.SetShown(StatusGlow, on);
+        Motion.Wake(StatusMascot, on);
         Motion.Replace(StatusBody, StatusGhosts, () =>
         {
             StatusTitle.Text = title;
             StatusText.Text = text;
-            StatusMascot.SetResourceReference(Image.SourceProperty, on ? "Mascot.Awake" : "Mascot.Asleep");
-            StatusMascot.Opacity = on ? 1 : 0.7;
             StatusTitle.SetResourceReference(TextBlock.ForegroundProperty, on ? "Star.TextOnActionSecondary" : "Star.TextHeading");
             StatusText.SetResourceReference(TextBlock.ForegroundProperty, on ? "Star.TextOnActionSecondary" : "Star.TextCaption");
         });

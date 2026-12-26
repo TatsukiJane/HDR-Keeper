@@ -1,6 +1,9 @@
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
+using System.Windows.Media.Imaging;
 using AutoHdr.Core;
 using Forms = System.Windows.Forms;
 
@@ -10,38 +13,45 @@ namespace AutoHdr.UI;
 public sealed class TrayIcon : IDisposable
 {
     readonly Forms.NotifyIcon icon;
-    readonly Forms.ToolStripMenuItem openItem, toggleItem, pauseItem, exitItem;
+    readonly ContextMenu menu = new();
+    readonly MenuItem openItem = new(), toggleItem = new(), pauseItem = new(), exitItem = new();
     readonly Icon hdrIcon, sdrIcon, pausedIcon;
 
     public TrayIcon(App app)
     {
-        try { Forms.Application.SetColorMode(Forms.SystemColorMode.System); } catch { }
-
         int size = Math.Max(16, Forms.SystemInformation.SmallIconSize.Width);
-        hdrIcon = IconFactory.Badge("HDR", Color.FromArgb(245, 158, 11), Color.FromArgb(28, 25, 23), size);
-        sdrIcon = IconFactory.Badge("SDR", Color.FromArgb(107, 114, 128), Color.White, size);
-        pausedIcon = IconFactory.Badge("II", Color.FromArgb(75, 85, 99), Color.FromArgb(229, 231, 235), size);
+        hdrIcon = IconFactory.FromMascot(awake: true, "HDR", size);
+        sdrIcon = IconFactory.FromMascot(awake: false, "SDR", size);
+        pausedIcon = IconFactory.FromMascot(awake: false, "II", size);
 
-        openItem = new Forms.ToolStripMenuItem("", null, (_, _) => app.ShowMainWindow());
-        openItem.Font = new Font(openItem.Font, System.Drawing.FontStyle.Bold);
-        toggleItem = new Forms.ToolStripMenuItem("", null, async (_, _) => await app.ToggleHdrAsync());
-        pauseItem = new Forms.ToolStripMenuItem("", null, (_, _) => app.SetPaused(!app.Settings.Paused));
-        exitItem = new Forms.ToolStripMenuItem("", null, (_, _) => app.ExitApp());
+        openItem.Click += (_, _) => app.ShowMainWindow();
+        toggleItem.Click += async (_, _) => await app.ToggleHdrAsync();
+        pauseItem.Click += (_, _) => app.SetPaused(!app.Settings.Paused);
+        exitItem.Click += (_, _) => app.ExitApp();
         ApplyTexts();
 
-        var menu = new Forms.ContextMenuStrip();
-        menu.Items.AddRange([openItem, new Forms.ToolStripSeparator(), toggleItem, pauseItem, new Forms.ToolStripSeparator(), exitItem]);
+        menu.SetResourceReference(FrameworkElement.StyleProperty, "Star.Menu");
+        pauseItem.SetResourceReference(FrameworkElement.StyleProperty, "Star.Menu.Item.Switch");
+        foreach (var item in new Control[] { openItem, new Separator(), toggleItem, pauseItem, new Separator(), exitItem }) menu.Items.Add(item);
+        menu.Placement = PlacementMode.MousePoint;
+        // Only the active window gets the keys and learns about a click in another program
+        menu.Opened += (_, _) =>
+        {
+            if (PresentationSource.FromVisual(menu) is not HwndSource source) return;
+            Native.SetForegroundWindow(source.Handle);
+            menu.Focus(); // the arrows work only from the menu itself
+        };
 
         icon = new Forms.NotifyIcon
         {
             Icon = sdrIcon,
-            Text = "Auto HDR",
-            ContextMenuStrip = menu,
+            Text = "HDR Keeper",
             Visible = true,
         };
         icon.MouseClick += (_, e) =>
         {
             if (e.Button == Forms.MouseButtons.Left) app.ShowMainWindow();
+            else if (e.Button == Forms.MouseButtons.Right) menu.IsOpen = true;
         };
         icon.BalloonTipClicked += (_, _) => app.ShowMainWindow();
     }
@@ -49,10 +59,10 @@ public sealed class TrayIcon : IDisposable
     /// <summary>Menu labels in the current language. <see cref="Update"/> then sets the HDR toggle and the icon tooltip.</summary>
     public void ApplyTexts()
     {
-        openItem.Text = Loc.T("Открыть Auto HDR", "Open Auto HDR");
-        toggleItem.Text = Loc.T("Включить HDR", "Turn HDR on");
-        pauseItem.Text = Loc.T("Пауза автопереключения", "Pause auto switching");
-        exitItem.Text = Loc.T("Выйти", "Exit");
+        openItem.Header = Loc.T("Открыть HDR Keeper", "Open HDR Keeper");
+        toggleItem.Header = Loc.T("Включить HDR", "Turn HDR on");
+        pauseItem.Header = Loc.T("Пауза автопереключения", "Pause auto switching");
+        exitItem.Header = Loc.T("Выйти", "Exit");
     }
 
     public void Update(bool? hdrOn, bool paused, IReadOnlyList<string> runningGames)
@@ -61,17 +71,18 @@ public sealed class TrayIcon : IDisposable
 
         var text = hdrOn switch
         {
-            true => Loc.T("Auto HDR: HDR включён", "Auto HDR: HDR on"),
-            false => Loc.T("Auto HDR: HDR выключен", "Auto HDR: HDR off"),
-            _ => Loc.T("Auto HDR: нет мониторов с HDR", "Auto HDR: no HDR displays"),
+            true => Loc.T("HDR Keeper: HDR включён", "HDR Keeper: HDR on"),
+            false => Loc.T("HDR Keeper: HDR выключен", "HDR Keeper: HDR off"),
+            _ => Loc.T("HDR Keeper: нет мониторов с HDR", "HDR Keeper: no HDR displays"),
         };
         if (paused) text += Loc.T(", автопереключение на паузе", ", auto switching paused");
         else if (runningGames.Count > 0) text += $"\n{Loc.T("Игра", "Game")}: {string.Join(", ", runningGames)}";
         icon.Text = text.Length > 127 ? text[..126] + "…" : text;
 
-        toggleItem.Text = hdrOn == true ? Loc.T("Выключить HDR", "Turn HDR off") : Loc.T("Включить HDR", "Turn HDR on");
-        toggleItem.Enabled = hdrOn != null;
-        pauseItem.Checked = paused;
+        toggleItem.Header = hdrOn == true ? Loc.T("Выключить HDR", "Turn HDR off") : Loc.T("Включить HDR", "Turn HDR on");
+        toggleItem.IsEnabled = hdrOn != null;
+        toggleItem.Tag = hdrOn == null ? Loc.T("Нет мониторов с HDR", "No HDR displays") : null;
+        pauseItem.IsChecked = paused;
     }
 
     public void ShowBalloon(string title, string text) => icon.ShowBalloonTip(3000, title, text, Forms.ToolTipIcon.None);
@@ -88,28 +99,13 @@ public sealed class TrayIcon : IDisposable
 
 public static class IconFactory
 {
-    /// <summary>A badge icon with short text, drawn at the tray icon size.</summary>
-    public static Icon Badge(string text, Color background, Color foreground, int size)
+    public static Icon FromMascot(bool awake, string text, int size)
     {
-        using var bitmap = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-        using (var g = Graphics.FromImage(bitmap))
-        {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            g.Clear(Color.Transparent);
-
-            var rect = new RectangleF(0, size * 0.14f, size - 1, size * 0.72f);
-            using (var path = RoundedRect(rect, size * 0.2f))
-            using (var brush = new SolidBrush(background))
-                g.FillPath(brush, path);
-
-            float fontSize = text.Length >= 3 ? size * 0.40f : size * 0.48f;
-            using var font = new Font("Segoe UI", fontSize, System.Drawing.FontStyle.Bold, GraphicsUnit.Pixel);
-            using var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-            using var textBrush = new SolidBrush(foreground);
-            g.DrawString(text, font, textBrush, new RectangleF(-1, 0, size + 2, size), format);
-        }
-
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(Mascot.Icon(awake, text, size)));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        using var bitmap = new Bitmap(stream);
         var handle = bitmap.GetHicon();
         try
         {
@@ -122,15 +118,32 @@ public static class IconFactory
         }
     }
 
-    static GraphicsPath RoundedRect(RectangleF r, float radius)
+    /// <summary>The program icon, Assets/app.ico: PNG frames from 16 to 256 px.</summary>
+    public static void SaveAppIcon(string path)
     {
-        float d = radius * 2;
-        var path = new GraphicsPath();
-        path.AddArc(r.X, r.Y, d, d, 180, 90);
-        path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-        path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-        path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-        path.CloseFigure();
-        return path;
+        int[] sizes = [16, 20, 24, 32, 48, 64, 128, 256];
+        using var writer = new BinaryWriter(File.Create(path));
+        writer.Write((ushort)0);
+        writer.Write((ushort)1);
+        writer.Write((ushort)sizes.Length);
+        int offset = 6 + 16 * sizes.Length;
+        var frames = new List<byte[]>();
+        foreach (int size in sizes)
+        {
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(Mascot.Icon(awake: true, "HDR", size)));
+            using var stream = new MemoryStream();
+            encoder.Save(stream);
+            frames.Add(stream.ToArray());
+            writer.Write((byte)size); // 256 is written as 0
+            writer.Write((byte)size);
+            writer.Write((ushort)0);
+            writer.Write((ushort)1);
+            writer.Write((ushort)32);
+            writer.Write(frames[^1].Length);
+            writer.Write(offset);
+            offset += frames[^1].Length;
+        }
+        foreach (var frame in frames) writer.Write(frame);
     }
 }

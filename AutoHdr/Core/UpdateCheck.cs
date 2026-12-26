@@ -7,7 +7,7 @@ namespace AutoHdr.Core;
 /// <summary>Asks GitHub for the latest release and compares it with this build.</summary>
 public static class UpdateCheck
 {
-    const string Repo = "TatsukiJane/Auto-HDR-Enabler";
+    const string Repo = "TatsukiJane/HDR-Keeper";
 
     static readonly HttpClient Http = CreateClient();
 

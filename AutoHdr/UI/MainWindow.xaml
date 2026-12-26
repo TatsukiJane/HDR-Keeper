@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:AutoHdr.UI"
         Style="{StaticResource Star.Window}"
-        Title="Auto HDR"
-        Width="1080" Height="680" MinWidth="820" MinHeight="500"
+        Title="HDR Keeper"
+        Width="1280" Height="680" MinWidth="820" MinHeight="500"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/app.ico">
     <Grid x:Name="Root" Background="{DynamicResource Star.SurfacePage}" Focusable="True" KeyboardNavigation.IsTabStop="False" FocusVisualStyle="{x:Null}">
@@ -20,7 +20,7 @@
 
         <HeaderedContentControl Grid.ColumnSpan="2" Style="{StaticResource Star.TitleBar}">
             <HeaderedContentControl.Tag>
-                <Image Source="{StaticResource Mascot.Awake}" />
+                <ui:Mascot Light="1" Warmth="1" IsHitTestVisible="False" />
             </HeaderedContentControl.Tag>
         </HeaderedContentControl>
 
@@ -62,8 +62,8 @@
 
         <!-- HDR status: the only bright block of the window -->
         <Grid Grid.Row="2" Margin="8">
-            <Border CornerRadius="16" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectRaised}" />
-            <Border CornerRadius="16" BorderThickness="1" BorderBrush="{DynamicResource Star.EffectRaised.Ring}" />
+            <Border CornerRadius="16" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectHardSubtle}" />
+            <Border CornerRadius="16" BorderThickness="1" BorderBrush="{DynamicResource Star.EffectHardSubtle.Ring}" />
             <Border x:Name="StatusGlow" CornerRadius="16" BorderThickness="1" BorderBrush="{DynamicResource Star.EffectHighlight}" ui:Motion.Shown="False">
                 <Border.Effect>
                     <DropShadowEffect Color="{DynamicResource Star.SurfaceActionTo.Color}" Opacity="0.35" BlurRadius="20" ShadowDepth="4" Direction="270" />
@@ -78,10 +78,10 @@
                     </RadialGradientBrush>
                 </Border.Background>
             </Border>
-            <!-- The old text fades here while the new one comes in: Motion.Replace -->
+            <!-- The old text fades here while the new one comes in: Motion.Replace. The mascot stays in place and wakes up -->
             <Canvas x:Name="StatusGhosts" ClipToBounds="True" IsHitTestVisible="False" />
-            <StackPanel x:Name="StatusBody" Margin="13">
-                <Image x:Name="StatusMascot" Width="32" Height="32" HorizontalAlignment="Left" Margin="0,0,0,12" />
+            <ui:Mascot x:Name="StatusMascot" Width="64" Height="64" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="13,13,0,0" />
+            <StackPanel x:Name="StatusBody" Margin="13,85,13,13">
                 <TextBlock x:Name="StatusTitle" Style="{StaticResource Star.Text.H6}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                 <TextBlock x:Name="StatusText" Style="{StaticResource Star.Text.BodySmall}" TextWrapping="Wrap" />
             </StackPanel>
@@ -95,9 +95,10 @@
                 <ColumnDefinition Width="10000*" MaxWidth="848" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Border Grid.ColumnSpan="3" CornerRadius="20" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectRaised}" />
-            <Border Grid.ColumnSpan="3" CornerRadius="20" BorderThickness="1" BorderBrush="{DynamicResource Star.EffectRaised.Ring}" />
+            <Border Grid.ColumnSpan="3" CornerRadius="20" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectHardSubtle}" />
+            <Border Grid.ColumnSpan="3" CornerRadius="20" BorderThickness="1" BorderBrush="{DynamicResource Star.EffectHardSubtle.Ring}" />
             <!-- Sections set their own side and bottom margins: lists run to the edge -->
+            <Canvas x:Name="SectionGhosts" Grid.Column="1" Margin="1,20,1,1" ClipToBounds="True" IsHitTestVisible="False" />
             <ContentControl x:Name="Host" Grid.Column="1" Focusable="False" Margin="1,20,1,1" />
         </Grid>
     </Grid>

@@ -137,9 +137,9 @@
                       MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
                   <Grid.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Grid.RenderTransform>
                   <Border CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{DynamicResource Star.SurfaceDefault}"
-                          Effect="{DynamicResource Star.EffectOverlay}"/>
+                          Effect="{DynamicResource Star.EffectSoftModerate}"/>
                   <Border CornerRadius="{DynamicResource Star.BorderRadiusMedium}" BorderThickness="{DynamicResource Star.BorderWidthSmall}"
-                          BorderBrush="{DynamicResource Star.EffectOverlay.Ring}" TextElement.Foreground="{DynamicResource Star.TextHeading}">
+                          BorderBrush="{DynamicResource Star.EffectSoftModerate.Ring}" TextElement.Foreground="{DynamicResource Star.TextHeading}">
                     <ScrollViewer CanContentScroll="False">
                       <ItemsPresenter Margin="4" KeyboardNavigation.DirectionalNavigation="Contained"/>
                     </ScrollViewer>

@@ -109,8 +109,8 @@ public partial class App : Application
         Watcher.Exited += Engine.OnExited;
         Watcher.Start();
         StartupTrace.Mark("watcher started");
-        Log.Info(Loc.T($"Auto HDR запущен. Права администратора: {(Elevation.IsElevated ? "есть" : "нет")}",
-            $"Auto HDR started. Administrator rights: {(Elevation.IsElevated ? "yes" : "no")}"));
+        Log.Info(Loc.T($"HDR Keeper запущен. Права администратора: {(Elevation.IsElevated ? "есть" : "нет")}",
+            $"HDR Keeper started. Administrator rights: {(Elevation.IsElevated ? "yes" : "no")}"));
 
         SystemEvents.DisplaySettingsChanged += (_, _) => Dispatcher.BeginInvoke(RefreshHdrState);
         stateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
@@ -140,9 +140,9 @@ public partial class App : Application
         Log.Info(Loc.T($"Вышла версия {latest}", $"Version {latest} is out"));
         var text = Loc.T(
             // The buttons are labeled in the Windows language, so the text does not name them
-            $"Вышла новая версия Auto HDR {latest}, у вас {UpdateCheck.Current}\n\nОткрыть страницу загрузки на GitHub?\n\nЕсли нет, об этой версии приложение больше не напомнит",
-            $"Auto HDR {latest} is out, you have {UpdateCheck.Current}\n\nOpen the download page on GitHub?\n\nIf not, the app will not remind you about this version again");
-        var caption = Loc.T("Обновление Auto HDR", "Auto HDR update");
+            $"Вышла новая версия HDR Keeper {latest}, у вас {UpdateCheck.Current}\n\nОткрыть страницу загрузки на GitHub?\n\nЕсли нет, об этой версии приложение больше не напомнит",
+            $"HDR Keeper {latest} is out, you have {UpdateCheck.Current}\n\nOpen the download page on GitHub?\n\nIf not, the app will not remind you about this version again");
+        var caption = Loc.T("Обновление HDR Keeper", "HDR Keeper update");
         // Own background thread: a message box on the UI thread keeps the process alive after --exit (build.ps1 relies on it)
         var done = new TaskCompletionSource<MessageBoxResult>();
         var thread = new Thread(() => done.SetResult(MessageBox.Show(text, caption, MessageBoxButton.YesNo, MessageBoxImage.Information)))
@@ -185,7 +185,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             // The mutex belongs to a copy we cannot access: so it is already running
-            Log.Error(Loc.T("Auto HDR уже запущен", "Auto HDR is already running"), ex);
+            Log.Error(Loc.T("HDR Keeper уже запущен", "HDR Keeper is already running"), ex);
             InstanceSignals.Signal(InstanceSignals.ShowEventName);
             return false;
         }
@@ -218,7 +218,11 @@ public partial class App : Application
             window = new MainWindow(this);
             RefreshHdrState();
         }
-        if (!window.IsVisible) window.Show();
+        if (!window.IsVisible)
+        {
+            window.RestoreWidth();
+            window.Show();
+        }
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
         window.Activate();
         window.RefreshMonitors();
@@ -229,7 +233,7 @@ public partial class App : Application
         if (Settings.TrayHintShown) return;
         Settings.TrayHintShown = true;
         Settings.Save();
-        tray?.ShowBalloon(Loc.T("Auto HDR работает в фоне", "Auto HDR keeps running in the background"),
+        tray?.ShowBalloon(Loc.T("HDR Keeper работает в фоне", "HDR Keeper runs in the background"),
             Loc.T("Значок в трее открывает окно и меню", "The tray icon opens the window and the menu"));
     }
 
@@ -495,7 +499,7 @@ public partial class App : Application
         Settings.Save();
         tray?.Dispose();
         window?.CloseForExit();
-        Log.Info(Loc.T("Auto HDR закрыт", "Auto HDR closed"));
+        Log.Info(Loc.T("HDR Keeper закрыт", "HDR Keeper closed"));
         showEvent?.Set();
         exitEvent?.Set();
         try { instanceMutex?.ReleaseMutex(); } catch { }

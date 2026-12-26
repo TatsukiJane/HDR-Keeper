@@ -71,9 +71,9 @@
           <Grid x:Name="Root" SnapsToDevicePixels="True" RenderTransformOrigin="0.5,1">
             <Grid.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Grid.RenderTransform>
             <!-- Тень отдельным слоем, чтобы не мылить текст -->
-            <Border CornerRadius="{DynamicResource Star.BorderRadiusLarge}" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectOverlay}"/>
+            <Border CornerRadius="{DynamicResource Star.BorderRadiusLarge}" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectSoftModerate}"/>
             <Border CornerRadius="{DynamicResource Star.BorderRadiusLarge}" Background="{DynamicResource Star.SurfaceDefault}"
-                    BorderThickness="{DynamicResource Star.BorderWidthSmall}" BorderBrush="{DynamicResource Star.EffectOverlay.Ring}"/>
+                    BorderThickness="{DynamicResource Star.BorderWidthSmall}" BorderBrush="{DynamicResource Star.EffectSoftModerate.Ring}"/>
             <DockPanel Margin="13,1,9,1">
               <ContentControl x:Name="Icon" DockPanel.Dock="Left" Style="{DynamicResource Star.Toast.Icon}" RenderTransformOrigin="0.5,0.5">
                 <ContentControl.RenderTransform><TransformGroup><ScaleTransform/><RotateTransform/></TransformGroup></ContentControl.RenderTransform>

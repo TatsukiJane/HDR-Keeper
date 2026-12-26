@@ -64,6 +64,12 @@ public partial class GamesView : UserControl
         UpdateCounts();
     }
 
+    /// <summary>A click outside the rows: nothing stays highlighted. The scroll bar only moves the list.</summary>
+    public void ClearSelection(object source)
+    {
+        if (RowOf(source) == null && source is not FrameworkElement { TemplatedParent: ScrollBar or Thumb or RepeatButton }) GamesGrid.UnselectAll();
+    }
+
     /// <summary>A game mode is set up for some display: without it the switches would do nothing.</summary>
     public bool MonitorModeAvailable
     {

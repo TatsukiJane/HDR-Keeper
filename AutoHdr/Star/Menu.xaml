@@ -74,14 +74,15 @@
               </Grid>
             </Border>
             <!-- Вложенное меню. Поле вокруг нужно тени, отступы Popup его гасят -->
-            <Popup x:Name="PART_Popup" Style="{StaticResource Star.Motion.MenuPopup}" AllowsTransparency="True" Focusable="False" Placement="Right" HorizontalOffset="-20" VerticalOffset="-8"
+            <Popup x:Name="PART_Popup" AllowsTransparency="True" PopupAnimation="Fade" Focusable="False" Placement="Right" HorizontalOffset="-20" VerticalOffset="-8"
                    IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
               <Grid>
-                <Grid x:Name="Surface" Margin="28,4,28,40" MinWidth="160" MaxWidth="320" MaxHeight="480">
+                <Grid x:Name="Surface" RenderTransformOrigin="0.5,0" Margin="28,4,28,40" MinWidth="160" MaxWidth="320" MaxHeight="480">
+                  <Grid.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Grid.RenderTransform>
                   <Border CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{DynamicResource Star.SurfaceDefault}"
-                          Effect="{DynamicResource Star.EffectOverlay}"/>
+                          Effect="{DynamicResource Star.EffectSoftModerate}"/>
                   <Border CornerRadius="{DynamicResource Star.BorderRadiusMedium}" BorderThickness="{DynamicResource Star.BorderWidthSmall}"
-                          BorderBrush="{DynamicResource Star.EffectOverlay.Ring}">
+                          BorderBrush="{DynamicResource Star.EffectSoftModerate.Ring}">
                     <ScrollViewer CanContentScroll="False" VerticalScrollBarVisibility="Auto">
                       <ItemsPresenter Margin="4" KeyboardNavigation.DirectionalNavigation="Contained"/>
                     </ScrollViewer>
@@ -102,6 +103,9 @@
             </Trigger>
             <Trigger Property="IsChecked" Value="True">
               <Setter TargetName="Check" Property="Visibility" Value="{DynamicResource Star.Menu.CheckVisibility}"/>
+            </Trigger>
+            <Trigger Property="IsSubmenuOpen" Value="True">
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PopupOn}"/></Trigger.EnterActions>
             </Trigger>
             <Trigger Property="Role" Value="SubmenuHeader">
               <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
@@ -199,6 +203,23 @@
     </Setter>
   </Style>
 
+  <!-- Стрелка кнопки с текстом, которая открывает меню: переворачивается, пока открыт ContextMenu этой кнопки. Ставь внутрь Button -->
+  <Style x:Key="Star.Menu.Caret" TargetType="ContentControl" BasedOn="{StaticResource Star.Icon}">
+    <Setter Property="Content" Value="{StaticResource Star.Icon.CaretDownBold}"/>
+    <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+    <Setter Property="RenderTransform"><Setter.Value><RotateTransform/></Setter.Value></Setter>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding ContextMenu.IsOpen, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+        <DataTrigger.EnterActions><BeginStoryboard><Storyboard>
+          <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" To="180" Duration="{StaticResource Star.DurationMedium}" EasingFunction="{StaticResource Star.EasingLively}"/>
+        </Storyboard></BeginStoryboard></DataTrigger.EnterActions>
+        <DataTrigger.ExitActions><BeginStoryboard><Storyboard>
+          <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" To="0" Duration="{StaticResource Star.DurationMedium}" EasingFunction="{StaticResource Star.EasingLively}"/>
+        </Storyboard></BeginStoryboard></DataTrigger.ExitActions>
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
   <!-- Поверхность меню -->
   <Style x:Key="Star.Menu" TargetType="ContextMenu">
     <Style.Resources>
@@ -221,17 +242,23 @@
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
           <Grid SnapsToDevicePixels="True">
-            <Grid x:Name="Surface" Margin="28,4,28,40" MinWidth="160" MaxWidth="320" MaxHeight="480">
+            <Grid x:Name="Surface" RenderTransformOrigin="0.5,0" Margin="28,4,28,40" MinWidth="160" MaxWidth="320" MaxHeight="480">
+              <Grid.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Grid.RenderTransform>
               <Border CornerRadius="{DynamicResource Star.BorderRadiusMedium}" Background="{DynamicResource Star.SurfaceDefault}"
-                      Effect="{DynamicResource Star.EffectOverlay}"/>
+                      Effect="{DynamicResource Star.EffectSoftModerate}"/>
               <Border CornerRadius="{DynamicResource Star.BorderRadiusMedium}" BorderThickness="{DynamicResource Star.BorderWidthSmall}"
-                      BorderBrush="{DynamicResource Star.EffectOverlay.Ring}">
+                      BorderBrush="{DynamicResource Star.EffectSoftModerate.Ring}">
                 <ScrollViewer CanContentScroll="False" VerticalScrollBarVisibility="Auto">
                   <ItemsPresenter Margin="4" KeyboardNavigation.DirectionalNavigation="Contained"/>
                 </ScrollViewer>
               </Border>
             </Grid>
           </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsOpen" Value="True">
+              <Trigger.EnterActions><BeginStoryboard Storyboard="{StaticResource Star.Motion.PopupOn}"/></Trigger.EnterActions>
+            </Trigger>
+          </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>

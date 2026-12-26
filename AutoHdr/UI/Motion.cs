@@ -16,7 +16,7 @@ namespace AutoHdr.UI;
 /// </summary>
 public static class Motion
 {
-    const string Instant = "Star.DurationInstant", Fast = "Star.DurationFast", Medium = "Star.DurationMedium";
+    const string Instant = "Star.DurationInstant", Fast = "Star.DurationFast", Medium = "Star.DurationMedium", Slow = "Star.DurationSlow";
     const string Even = "Star.EaseOut", Smooth = "Star.EaseSmooth", Lively = "Star.EasingLively"; // Even and Smooth are the function twins of the key splines
     static readonly TimeSpan StaggerStep = TimeSpan.FromMilliseconds(80);
 
@@ -55,8 +55,85 @@ public static class Motion
 
     static bool Moves => SystemParameters.ClientAreaAnimation;
 
-    /// <summary>A new section in the same place.</summary>
-    public static void Appear(FrameworkElement element) => element.BeginAnimation(UIElement.OpacityProperty, To(1, Fast, Even, from: 0));
+    // Many displays go black for a few seconds while HDR switches, so the mascot first changes its color and moves only after that
+    static readonly TimeSpan DisplayBack = TimeSpan.FromSeconds(5);
+
+    /// <summary>The mascot wakes up or falls asleep: first the color, then the rays and the eyes.</summary>
+    public static void Wake(Mascot mascot, bool awake)
+    {
+        if (mascot.Awake == awake) return; // only the text of the status has changed
+        mascot.Awake = awake;
+        double light = awake ? 1 : 0;
+        bool moves = mascot.IsLoaded && Moves;
+        // The color goes evenly: with an easing most of it would pass while the display is black
+    // From, and the first key of the rays: the new base value set below must not show before the animation reaches it
+        mascot.BeginAnimation(Mascot.WarmthProperty, moves ? new DoubleAnimation(mascot.Warmth, light, DisplayBack) : null);
+        mascot.BeginAnimation(Mascot.LightProperty, moves ? new DoubleAnimationUsingKeyFrames
+        {
+            KeyFrames =
+            {
+                new DiscreteDoubleKeyFrame(mascot.Light, TimeSpan.Zero),
+                new DiscreteDoubleKeyFrame(mascot.Light, DisplayBack),
+                new EasingDoubleKeyFrame(light, DisplayBack + Time(Slow).TimeSpan, Ease(awake ? Lively : Smooth)),
+            },
+        } : null);
+        mascot.Warmth = mascot.Light = light;
+    }
+
+    /// <summary>A click on the mascot: awake it smiles and hops, asleep it twitches and opens one eye.</summary>
+    public static void Poke(Mascot mascot)
+    {
+        if (mascot.Anger > 0) return; // still angry
+        Hold(mascot, Mascot.PokeProperty, TimeSpan.FromSeconds(0.8));
+        if (mascot.Awake) Shake(mascot, (0, 0.88), (0, 1.08), (0, 1));
+        else Shake(mascot, (-6, 1), (5, 1), (0, 1));
+    }
+
+    /// <summary>Too many clicks: the mascot turns red, frowns and shakes, then calms down.</summary>
+    public static void Anger(Mascot mascot)
+    {
+        mascot.BeginAnimation(Mascot.PokeProperty, null);
+        Hold(mascot, Mascot.AngerProperty, TimeSpan.FromSeconds(2));
+        Shake(mascot, (-9, 1.08), (9, 1.08), (-7, 1.08), (7, 1.08), (-4, 1.04), (0, 1));
+    }
+
+    // Up to 1, stays there and goes back to 0. A new call goes on from the current value
+    static void Hold(Mascot mascot, DependencyProperty property, TimeSpan hold)
+    {
+        var up = Time(Fast).TimeSpan;
+        mascot.BeginAnimation(property, new DoubleAnimationUsingKeyFrames
+        {
+            KeyFrames =
+            {
+                new EasingDoubleKeyFrame(1, up, Ease(Even)),
+                new DiscreteDoubleKeyFrame(1, up + hold),
+                new EasingDoubleKeyFrame(0, up + hold + Time(Medium).TimeSpan, Ease(Smooth)),
+            },
+        });
+    }
+
+    static readonly TimeSpan ShakeStep = TimeSpan.FromMilliseconds(80);
+
+    static void Shake(Mascot mascot, params (double Angle, double Scale)[] steps)
+    {
+        if (!Moves) return;
+        if (mascot.RenderTransform is not TransformGroup { IsFrozen: false, Children: [ScaleTransform size, RotateTransform turn] })
+        {
+            size = new ScaleTransform();
+            turn = new RotateTransform();
+            mascot.RenderTransformOrigin = new Point(0.5, 0.5);
+            mascot.RenderTransform = new TransformGroup { Children = { size, turn } };
+        }
+        DoubleAnimationUsingKeyFrames angle = new(), scale = new();
+        for (int i = 0; i < steps.Length; i++)
+        {
+            angle.KeyFrames.Add(new EasingDoubleKeyFrame(steps[i].Angle, ShakeStep * (i + 1), Ease(Smooth)));
+            scale.KeyFrames.Add(new EasingDoubleKeyFrame(steps[i].Scale, ShakeStep * (i + 1), Ease(Smooth)));
+        }
+        turn.BeginAnimation(RotateTransform.AngleProperty, angle);
+        size.BeginAnimation(ScaleTransform.ScaleXProperty, scale);
+        size.BeginAnimation(ScaleTransform.ScaleYProperty, scale);
+    }
 
     /// <summary>A dialog leaves, then <paramref name="done"/> is called.</summary>
     public static void Leave(FrameworkElement element, Action done)
@@ -86,21 +163,30 @@ public static class Motion
     /// <summary>A new value in the same place: a picture of the old one goes down, the new one comes from above.</summary>
     public static void Replace(FrameworkElement element, Canvas ghosts, Action change)
     {
-        if (!element.IsVisible || element.ActualWidth == 0)
-        {
-            change();
-            return;
-        }
-        Ghost(element, ghosts, y: 4, scale: 1, blur: 4);
-        change();
-        element.BeginAnimation(UIElement.OpacityProperty, To(1, Fast, Even, from: 0));
-        Move(element, 0, 1, Medium, Lively, fromY: -8);
-        if (!Moves) return;
+        if (!Swap(element, ghosts, change, oldTo: 4, newFrom: -8, Fast, Lively, ghostBlur: 4) || !Moves) return;
         var blur = new BlurEffect { Radius = 0 };
         var focus = To(0, Medium, Even, from: 2);
         focus.Completed += (_, _) => { if (element.Effect == blur) element.Effect = null; }; // even an empty blur softens the text
         element.Effect = blur;
         blur.BeginAnimation(BlurEffect.RadiusProperty, focus);
+    }
+
+    /// <summary>Another section: down the menu the old one goes up and the new one rises from below, up the menu the other way round.</summary>
+    public static void Section(FrameworkElement element, Canvas ghosts, Action change, bool down) =>
+        Swap(element, ghosts, change, oldTo: down ? -24 : 24, newFrom: down ? 24 : -24, Medium, Smooth, ghostBlur: 0);
+
+    static bool Swap(FrameworkElement element, Canvas ghosts, Action change, double oldTo, double newFrom, string fade, string ease, double ghostBlur)
+    {
+        if (!element.IsVisible || element.ActualWidth == 0)
+        {
+            change();
+            return false;
+        }
+        Ghost(element, ghosts, oldTo, scale: 1, ghostBlur);
+        change();
+        element.BeginAnimation(UIElement.OpacityProperty, To(1, fade, Even, from: 0));
+        Move(element, 0, 1, Medium, ease, fromY: newFrom);
+        return true;
     }
 
     /// <summary>

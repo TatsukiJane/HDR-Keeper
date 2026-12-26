@@ -8,7 +8,7 @@ namespace AutoHdr.UI;
 
 /// <summary>
 /// Service mode --snapshot &lt;folder&gt;: renders every window section in both themes to PNG without showing it on screen.
-/// Used to check the layout without the user.
+/// Used to check the layout without the user. Also draws app.ico: after a change of the mascot copy it to Assets.
 /// </summary>
 public static class Snapshot
 {
@@ -38,6 +38,7 @@ public static class Snapshot
             }
         }
         window.CloseForExit();
+        IconFactory.SaveAppIcon(Path.Combine(directory, "app.ico"));
     }
 
     static void Save(FrameworkElement content, string path)

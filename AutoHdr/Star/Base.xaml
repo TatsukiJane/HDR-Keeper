@@ -42,11 +42,6 @@
     <DoubleAnimation Storyboard.TargetName="Surface" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)" From="0.97" To="1" Duration="{StaticResource Star.DurationMedium}" EasingFunction="{StaticResource Star.EasingLively}"/>
     <DoubleAnimation Storyboard.TargetName="Surface" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)" From="0.97" To="1" Duration="{StaticResource Star.DurationMedium}" EasingFunction="{StaticResource Star.EasingLively}"/>
   </Storyboard>
-  <!-- Меню открывается сразу и гаснет при закрытии. Popup читает PopupAnimation раньше, чем сработает триггер, поэтому при открытии анимации ещё нет -->
-  <Style x:Key="Star.Motion.MenuPopup" TargetType="Popup">
-    <Setter Property="PopupAnimation" Value="None"/>
-    <Style.Triggers><Trigger Property="IsOpen" Value="True"><Setter Property="PopupAnimation" Value="Fade"/></Trigger></Style.Triggers>
-  </Style>
   <Storyboard x:Key="Star.Motion.CaretOn">
     <DoubleAnimation Storyboard.TargetName="Caret" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" To="180" Duration="{StaticResource Star.DurationMedium}" EasingFunction="{StaticResource Star.EasingLively}"/>
   </Storyboard>

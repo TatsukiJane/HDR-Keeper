@@ -1,4 +1,6 @@
-# Auto HDR
+# HDR Keeper
+
+Formerly Auto HDR. The program file, its folders and the scheduled task keep the old name, so updates and Steam launch options continue to work
 
 A small Windows 11 app that turns HDR on when a game starts and back to SDR when it exits. The desktop stays in proper SDR, and HDR shows up only when you need it
 
@@ -6,15 +8,15 @@ The interface is in English and Russian. The language follows Windows, and you c
 
 https://github.com/user-attachments/assets/d99db3ee-6c74-4e96-a599-ae97c47dd86d
 
-[Download](https://github.com/TatsukiJane/Auto-HDR-Enabler/releases/latest) · [Demo video](https://github.com/TatsukiJane/Auto-HDR-Enabler/releases/download/v1.0.10/AutoHdr-demo.mp4) · [How it works](#how-it-works) · [Is it safe](#is-it-safe) · [How to use](#how-to-use) · [На русском](#на-русском)
+[Download](https://github.com/TatsukiJane/HDR-Keeper/releases/latest) · [Demo video](https://github.com/TatsukiJane/HDR-Keeper/releases/download/v1.0.10/AutoHdr-demo.mp4) · [How it works](#how-it-works) · [Is it safe](#is-it-safe) · [How to use](#how-to-use) · [На русском](#на-русском)
 
 ## What it is
 
 With HDR on, Windows shows the regular SDR desktop with washed-out, milky colors. With HDR off, games lose HDR. Turning HDR on and off by hand before every game is easy to forget
 
-Auto HDR does it for you. It sits in the tray, notices when a game with HDR support starts, turns HDR on for your monitor and turns it back off when the game exits. It only flips the same HDR switch you would flip in Windows Settings
+HDR Keeper does it for you. It sits in the tray, notices when a game with HDR support starts, turns HDR on for your monitor and turns it back off when the game exits. It only flips the same HDR switch you would flip in Windows Settings
 
-Auto HDR is not a driver, a game mod or an overlay. It does not inject anything into games and does not change game files
+HDR Keeper is not a driver, a game mod or an overlay. It does not inject anything into games and does not change game files
 
 ## How it works
 
@@ -41,7 +43,7 @@ The app can also switch the monitor to a saved picture mode, for example one wit
 
 ## Is it safe
 
-Auto HDR changes one thing in Windows: the HDR on and off switch of the displays you chose
+HDR Keeper changes one thing in Windows: the HDR on and off switch of the displays you chose
 
 **What it changes**
 
@@ -82,7 +84,7 @@ The full source is in this repository, and releases are built from it with `buil
 
 ### Install
 
-1. Download `AutoHdr-<version>-win-x64.zip` from [Releases](https://github.com/TatsukiJane/Auto-HDR-Enabler/releases/latest) and extract it to any folder. You do not need to install .NET: everything is inside
+1. Download `AutoHdr-<version>-win-x64.zip` from [Releases](https://github.com/TatsukiJane/HDR-Keeper/releases/latest) and extract it to any folder. You do not need to install .NET: everything is inside
 2. Run `AutoHdr.exe`. If SmartScreen appears, click “More info”, then “Run anyway”
 3. In Settings, turn on “Start with Windows”. The app copies itself to `C:\Program Files\Auto HDR` and from now on starts from there at sign-in, with administrator rights and without a UAC prompt. After that you can delete the folder you extracted the archive to
 
@@ -112,7 +114,7 @@ Then HDR turns on strictly before the game starts and turns off after all its pr
 
 ### Monitor picture mode
 
-Some monitors have several picture modes, for example with and without local dimming on a Mini LED monitor. Auto HDR can switch to the mode you want while a game or any other program runs, and switch back after it exits
+Some monitors have several picture modes, for example with and without local dimming on a Mini LED monitor. HDR Keeper can switch to the mode you want while a game or any other program runs, and switch back after it exits
 
 1. Set up the game mode once. In the Displays section, click “Set up game mode” next to the monitor and follow three steps: select your everyday mode with the monitor buttons, then the game mode, then the everyday mode again. Close the monitor menu before each click on Done. The app reads the monitor settings at each step, finds the command that switches the whole mode and checks it, so the picture may flicker. The setup takes about a minute, and the monitor ends in the everyday mode. The row then says that the game mode is set up
 2. In the Games section, turn on “Monitor mode for games” in the “⋯” menu of the games you want. The option appears once a game mode is set up. Programs that are not games can be added with “Add game” → “Choose a game file”
@@ -130,12 +132,12 @@ Requirements and limits:
 
 At startup the app checks GitHub for a newer release. If there is one, it asks whether to open the download page. Answer no, and it will not remind you about that version again. The app never downloads or installs anything by itself. Turn the check off in Settings with “Check for updates at startup”
 
-Exit Auto HDR from the tray icon menu, extract the new archive and run `AutoHdr.exe --install-task` in its folder. Without the command line: run the new `AutoHdr.exe`, then turn “Start with Windows” off and on again. The copy in Program Files gets updated
+Exit HDR Keeper from the tray icon menu, extract the new archive and run `AutoHdr.exe --install-task` in its folder. Without the command line: run the new `AutoHdr.exe`, then turn “Start with Windows” off and on again. The copy in Program Files gets updated
 
 ### Uninstall
 
 1. In Settings, turn off “Start with Windows”. This removes the Task Scheduler task
-2. Exit Auto HDR from the tray icon menu. If HDR is on because of a game, the app turns it off first
+2. Exit HDR Keeper from the tray icon menu. If HDR is on because of a game, the app turns it off first
 3. Delete `C:\Program Files\Auto HDR` and `%LOCALAPPDATA%\AutoHdr`
 
 ### Command line
@@ -152,7 +154,7 @@ Exit Auto HDR from the tray icon menu, extract the new archive and run `AutoHdr.
 
 ## If SDR looks washed out in HDR mode
 
-In HDR mode Windows shows SDR with the sRGB curve instead of gamma 2.2, which makes shadows look milky. Auto HDR avoids this by keeping HDR off outside games. If you want HDR on all the time, Windows HDR Calibration and the [gloam](https://github.com/halideworks/gloam) utility can help
+In HDR mode Windows shows SDR with the sRGB curve instead of gamma 2.2, which makes shadows look milky. HDR Keeper avoids this by keeping HDR off outside games. If you want HDR on all the time, Windows HDR Calibration and the [gloam](https://github.com/halideworks/gloam) utility can help
 
 ## Build
 
@@ -166,7 +168,7 @@ The script builds `dist\AutoHdr.exe` (about 63 MB) and five WPF libraries next t
 
 ## License
 
-The source is available to read, but it is not open source. The license is [PolyForm Strict 1.0.0](LICENSE.md): you can use the app for free for noncommercial purposes. You may not redistribute the code or the app, change them or build your own versions on them. Get Auto HDR only from the [Releases](https://github.com/TatsukiJane/Auto-HDR-Enabler/releases) page
+The source is available to read, but it is not open source. The license is [PolyForm Strict 1.0.0](LICENSE.md): you can use the app for free for noncommercial purposes. You may not redistribute the code or the app, change them or build your own versions on them. Get HDR Keeper only from the [Releases](https://github.com/TatsukiJane/HDR-Keeper/releases) page
 
 ## More
 
@@ -176,9 +178,11 @@ The source is available to read, but it is not open source. The license is [Poly
 
 ## На русском
 
-[Демо-видео на 90 секунд](https://github.com/TatsukiJane/Auto-HDR-Enabler/releases/download/v1.0.10/AutoHdr-demo.mp4), подписи на английском
+[Демо-видео на 90 секунд](https://github.com/TatsukiJane/HDR-Keeper/releases/download/v1.0.10/AutoHdr-demo.mp4), подписи на английском
 
-Auto HDR — маленькое приложение для Windows 11, которое само включает HDR при запуске игры и возвращает SDR после выхода. На рабочем столе остаётся нормальный SDR, а HDR появляется только тогда, когда он нужен
+Раньше приложение называлось Auto HDR. Файл программы, папки и задача планировщика сохранили старое имя, чтобы работали обновления и параметры запуска Steam
+
+HDR Keeper — маленькое приложение для Windows 11, которое само включает HDR при запуске игры и возвращает SDR после выхода. На рабочем столе остаётся нормальный SDR, а HDR появляется только тогда, когда он нужен
 
 **Как работает.** Приложение находит игры в Steam, GOG, Epic, EA app, Ubisoft Connect, Xbox, Rockstar и в ваших папках и проверяет поддержку HDR по Steam, PCGamingWiki и файлам игры. Раз в 0,25 с оно смотрит список запущенных процессов. Когда стартует игра с авто-HDR, приложение включает HDR на выбранных мониторах, а после выхода из игры выключает его. HDR, включённый до игры, остаётся включённым
 
@@ -191,10 +195,10 @@ Auto HDR — маленькое приложение для Windows 11, кото
 - В сеть ходит только в Steam Store и PCGamingWiki и передаёт номер игры в Steam или GOG либо её название, а при запуске спрашивает у GitHub номер последней версии. Ни телеметрии, ни аккаунтов, ни автообновлений. Проверку в интернете и проверку обновлений можно выключить в настройках
 - Права администратора нужны только для «Ждать HDR». Чтобы не было окна UAC при каждом входе, приложение запускается через планировщик заданий из `C:\Program Files\Auto HDR`, где его не может подменить обычная программа
 
-**Установка.** Скачайте `AutoHdr-<версия>-win-x64.zip` со страницы [Releases](https://github.com/TatsukiJane/Auto-HDR-Enabler/releases/latest) и распакуйте в любую папку. Ставить .NET не нужно. Программа не подписана, поэтому Windows может показать окно SmartScreen: нажмите «Подробнее», затем «Выполнить в любом случае». В разделе «Настройки» включите «Автозапуск при входе в Windows»
+**Установка.** Скачайте `AutoHdr-<версия>-win-x64.zip` со страницы [Releases](https://github.com/TatsukiJane/HDR-Keeper/releases/latest) и распакуйте в любую папку. Ставить .NET не нужно. Программа не подписана, поэтому Windows может показать окно SmartScreen: нажмите «Подробнее», затем «Выполнить в любом случае». В разделе «Настройки» включите «Автозапуск при входе в Windows»
 
 **Обновление.** При запуске приложение проверяет, нет ли на GitHub новой версии, и предлагает открыть страницу загрузки. Сами обновления оно не скачивает и не ставит. Распакуйте новый архив и запустите в его папке `AutoHdr.exe --install-task`, чтобы обновить копию в Program Files
 
-**Удаление.** Выключите автозапуск в настройках, закройте Auto HDR через меню значка в трее и удалите папки `C:\Program Files\Auto HDR` и `%LOCALAPPDATA%\AutoHdr`
+**Удаление.** Выключите автозапуск в настройках, закройте HDR Keeper через меню значка в трее и удалите папки `C:\Program Files\Auto HDR` и `%LOCALAPPDATA%\AutoHdr`
 
-**Лицензия.** Код открыт для чтения, но это не open source. [PolyForm Strict 1.0.0](LICENSE.md) разрешает бесплатно пользоваться программой в некоммерческих целях. Распространять код или программу, менять их и делать на их основе свои версии нельзя. Скачивайте Auto HDR только со страницы [Releases](https://github.com/TatsukiJane/Auto-HDR-Enabler/releases)
+**Лицензия.** Код открыт для чтения, но это не open source. [PolyForm Strict 1.0.0](LICENSE.md) разрешает бесплатно пользоваться программой в некоммерческих целях. Распространять код или программу, менять их и делать на их основе свои версии нельзя. Скачивайте HDR Keeper только со страницы [Releases](https://github.com/TatsukiJane/HDR-Keeper/releases)

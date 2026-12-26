@@ -25,7 +25,7 @@ public partial class SettingsView : UserControl
         var launcher = File.Exists(AppPaths.InstalledExe) ? AppPaths.InstalledExe : AppPaths.ExePath;
         LaunchCommandBox.Text = $"\"{launcher}\" --launch %command%";
         DataDirText.Text = AppPaths.DataDir;
-        VersionText.Text = $"Auto HDR {typeof(SettingsView).Assembly.GetName().Version?.ToString(3)}";
+        VersionText.Text = $"HDR Keeper {typeof(SettingsView).Assembly.GetName().Version?.ToString(3)}";
         copiedTimer.Tick += (_, _) =>
         {
             copiedTimer.Stop();
@@ -34,8 +34,8 @@ public partial class SettingsView : UserControl
         LoadSettings();
     }
 
-    static string AutostartText => Loc.T("Auto HDR запускается через планировщик заданий с правами администратора, без окна UAC",
-        "Auto HDR starts through Task Scheduler with administrator rights, without a UAC prompt");
+    static string AutostartText => Loc.T("HDR Keeper запускается через планировщик заданий с правами администратора, без окна UAC",
+        "HDR Keeper starts through Task Scheduler with administrator rights, without a UAC prompt");
 
     public void LoadSettings()
     {

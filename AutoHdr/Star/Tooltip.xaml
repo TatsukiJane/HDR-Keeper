@@ -27,7 +27,7 @@
         <ControlTemplate TargetType="ToolTip">
           <Grid x:Name="Surface" Margin="16,16,16,28" SnapsToDevicePixels="True" RenderTransformOrigin="0.5,0.5">
             <Grid.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Grid.RenderTransform>
-            <Border CornerRadius="{DynamicResource Star.BorderRadiusSmall}" Background="{DynamicResource Star.SurfaceInverse}" Effect="{DynamicResource Star.EffectOverlay}"/>
+            <Border CornerRadius="{DynamicResource Star.BorderRadiusSmall}" Background="{DynamicResource Star.SurfaceInverse}" Effect="{DynamicResource Star.EffectSoftSubtle}"/>
             <Border CornerRadius="{DynamicResource Star.BorderRadiusSmall}" Background="{DynamicResource Star.SurfaceInverse}" Padding="8,4">
               <ContentPresenter>
                 <!-- Строку в Content или Header ContentPresenter сам не переносит: стиль действует только внутри этого места -->

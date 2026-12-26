@@ -2,7 +2,7 @@
 
 <https://polyformproject.org/licenses/strict/1.0.0>
 
-Required Notice: Copyright (c) 2026 TatsukiJane (https://github.com/TatsukiJane/Auto-HDR-Enabler)
+Required Notice: Copyright (c) 2026 TatsukiJane (https://github.com/TatsukiJane/HDR-Keeper)
 
 ## Acceptance
 

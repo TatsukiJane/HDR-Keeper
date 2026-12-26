@@ -72,7 +72,7 @@
                     AutomationProperties.Name="{ui:Tr 'Добавить игру', 'Add game'}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{ui:Tr 'Добавить игру', 'Add game'}" VerticalAlignment="Center" />
-                    <ContentControl Style="{StaticResource Star.Icon}" Content="{StaticResource Star.Icon.CaretDownBold}" Margin="8,0,0,0" />
+                    <ContentControl Style="{StaticResource Star.Menu.Caret}" Margin="8,0,0,0" />
                 </StackPanel>
                 <Button.ContextMenu>
                     <ContextMenu Style="{DynamicResource Star.Menu}">
@@ -192,7 +192,7 @@
 
         <HeaderedContentControl x:Name="NoGames" Grid.Row="2" Style="{StaticResource Star.Empty}" VerticalAlignment="Center" ui:Motion.Shown="False">
             <StackPanel x:Name="NoGamesParts">
-                <Image Source="{DynamicResource Mascot.Asleep}" Width="44" Height="44" Margin="0,0,0,8" Opacity="0.7" />
+                <ui:Mascot Width="64" Height="64" Margin="0,0,0,8" />
                 <TextBlock Style="{StaticResource Star.Empty.Title}" Text="{ui:Tr 'Игр пока нет', 'No games yet'}" />
                 <TextBlock Style="{StaticResource Star.Empty.Text}" Text="{ui:Tr 'Найдите игры в библиотеках или добавьте их вручную', 'Find games in your libraries or add them manually'}" />
                 <WrapPanel Style="{StaticResource Star.Empty.Actions}">
@@ -202,7 +202,7 @@
         </HeaderedContentControl>
         <HeaderedContentControl x:Name="NothingFound" Grid.Row="2" Style="{StaticResource Star.Empty}" VerticalAlignment="Center" ui:Motion.Shown="False">
             <StackPanel>
-                <Image Source="{DynamicResource Mascot.Asleep}" Width="44" Height="44" Margin="0,0,0,8" Opacity="0.7" />
+                <ui:Mascot Width="64" Height="64" Margin="0,0,0,8" />
                 <TextBlock Style="{StaticResource Star.Empty.Title}" Text="{ui:Tr 'Таких игр нет', 'No such games'}" />
                 <TextBlock Style="{StaticResource Star.Empty.Text}" Text="{ui:Tr 'Измените запрос или фильтр', 'Change the search or the filter'}" />
                 <WrapPanel Style="{StaticResource Star.Empty.Actions}">

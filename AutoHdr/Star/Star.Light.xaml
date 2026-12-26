@@ -255,10 +255,18 @@
   <SolidColorBrush x:Key="Star.IconOnDangerSubtle" Color="#FF900006"/>
   <Color x:Key="Star.IconDisabled.Color">#FF888896</Color>
   <SolidColorBrush x:Key="Star.IconDisabled" Color="#FF888896"/>
-  <SolidColorBrush x:Key="Star.EffectRaised.Ring" Color="#0D000000"/>
-  <DropShadowEffect x:Key="Star.EffectRaised" Color="#000000" Opacity="0.04" BlurRadius="4" ShadowDepth="2" Direction="270"/>
-  <SolidColorBrush x:Key="Star.EffectOverlay.Ring" Color="#0F000000"/>
-  <DropShadowEffect x:Key="Star.EffectOverlay" Color="#14141A" Opacity="0.28" BlurRadius="28" ShadowDepth="12" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectHardSubtle.Ring" Color="#0A000000"/>
+  <DropShadowEffect x:Key="Star.EffectHardSubtle" Color="#14141A" Opacity="0.06" BlurRadius="2" ShadowDepth="1" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectHardModerate.Ring" Color="#0A000000"/>
+  <DropShadowEffect x:Key="Star.EffectHardModerate" Color="#14141A" Opacity="0.1" BlurRadius="4" ShadowDepth="4" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectHardStrong.Ring" Color="#0A000000"/>
+  <DropShadowEffect x:Key="Star.EffectHardStrong" Color="#14141A" Opacity="0.09" BlurRadius="8" ShadowDepth="8" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectSoftSubtle.Ring" Color="#0A000000"/>
+  <DropShadowEffect x:Key="Star.EffectSoftSubtle" Color="#14141A" Opacity="0.08" BlurRadius="12" ShadowDepth="4" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectSoftModerate.Ring" Color="#0A000000"/>
+  <DropShadowEffect x:Key="Star.EffectSoftModerate" Color="#14141A" Opacity="0.06" BlurRadius="20" ShadowDepth="12" Direction="270"/>
+  <SolidColorBrush x:Key="Star.EffectSoftStrong.Ring" Color="#05000000"/>
+  <DropShadowEffect x:Key="Star.EffectSoftStrong" Color="#14141A" Opacity="0.07" BlurRadius="40" ShadowDepth="12" Direction="270"/>
   <Color x:Key="Star.EffectGlowAction.Color">#B3EF7000</Color>
   <SolidColorBrush x:Key="Star.EffectGlowAction" Color="#B3EF7000"/>
   <Color x:Key="Star.EffectHighlight.Color">#80FFFFFF</Color>

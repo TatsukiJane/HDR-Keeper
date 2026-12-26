@@ -73,8 +73,8 @@
                   MaxWidth="{DynamicResource Star.Dialog.Width}" RenderTransformOrigin="0.5,0.5">
               <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
               <!-- Тень отдельным слоем: Effect на тексте его мылит -->
-              <Border CornerRadius="{DynamicResource Star.BorderRadiusExtraLarge}" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectOverlay}"/>
-              <Border CornerRadius="{DynamicResource Star.BorderRadiusExtraLarge}" BorderThickness="{DynamicResource Star.BorderWidthSmall}" BorderBrush="{DynamicResource Star.EffectOverlay.Ring}"/>
+              <Border CornerRadius="{DynamicResource Star.BorderRadiusExtraLarge}" Background="{DynamicResource Star.SurfaceDefault}" Effect="{DynamicResource Star.EffectSoftStrong}"/>
+              <Border CornerRadius="{DynamicResource Star.BorderRadiusExtraLarge}" BorderThickness="{DynamicResource Star.BorderWidthSmall}" BorderBrush="{DynamicResource Star.EffectSoftStrong.Ring}"/>
               <!-- Распорка держит ширину размера и в окне с SizeToContent; в узком месте карточка сужается -->
               <FrameworkElement Width="{DynamicResource Star.Dialog.Width}" Height="0"/>
               <DockPanel Margin="{DynamicResource Star.Dialog.Inset}">
