@@ -6,9 +6,9 @@ A small Windows 11 app that turns HDR on when a game starts and back to SDR when
 
 The interface is in English and Russian. The language follows Windows, and you can change it in Settings
 
-https://github.com/user-attachments/assets/d99db3ee-6c74-4e96-a599-ae97c47dd86d
+[![Watch the demo video](media/HDR-Keeper-demo.jpg)](https://github.com/TatsukiJane/HDR-Keeper/blob/main/media/HDR-Keeper-demo-1080p.mp4)
 
-[Download](https://github.com/TatsukiJane/HDR-Keeper/releases/latest) · [Demo video](https://github.com/TatsukiJane/HDR-Keeper/releases/download/v1.0.10/AutoHdr-demo.mp4) · [How it works](#how-it-works) · [Is it safe](#is-it-safe) · [How to use](#how-to-use)
+[Download](https://github.com/TatsukiJane/HDR-Keeper/releases/latest) · [Demo video](https://github.com/TatsukiJane/HDR-Keeper/releases/download/v2.0.0/HDR-Keeper-demo.mp4) · [How it works](#how-it-works) · [Is it safe](#is-it-safe) · [How to use](#how-to-use)
 
 ## What it is
 
