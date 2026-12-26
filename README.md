@@ -8,7 +8,7 @@ The interface is in English and Russian. The language follows Windows, and you c
 
 https://github.com/user-attachments/assets/d99db3ee-6c74-4e96-a599-ae97c47dd86d
 
-[Download](https://github.com/TatsukiJane/HDR-Keeper/releases/latest) · [Demo video](https://github.com/TatsukiJane/HDR-Keeper/releases/download/v1.0.10/AutoHdr-demo.mp4) · [How it works](#how-it-works) · [Is it safe](#is-it-safe) · [How to use](#how-to-use) · [На русском](#на-русском)
+[Download](https://github.com/TatsukiJane/HDR-Keeper/releases/latest) · [Demo video](https://github.com/TatsukiJane/HDR-Keeper/releases/download/v1.0.10/AutoHdr-demo.mp4) · [How it works](#how-it-works) · [Is it safe](#is-it-safe) · [How to use](#how-to-use)
 
 ## What it is
 
@@ -175,30 +175,3 @@ The source is available to read, but it is not open source. The license is [Poly
 - [CLAUDE.md](CLAUDE.md): how the app works inside, decisions and pitfalls (in Russian)
 - [PLAN.md](PLAN.md): the original plan, audits and test results (in Russian)
 - [AGENTS.md](AGENTS.md): instructions for AI agents (in Russian)
-
-## На русском
-
-[Демо-видео на 90 секунд](https://github.com/TatsukiJane/HDR-Keeper/releases/download/v1.0.10/AutoHdr-demo.mp4), подписи на английском
-
-Раньше приложение называлось Auto HDR. Файл программы, папки и задача планировщика сохранили старое имя, чтобы работали обновления и параметры запуска Steam
-
-HDR Keeper — маленькое приложение для Windows 11, которое само включает HDR при запуске игры и возвращает SDR после выхода. На рабочем столе остаётся нормальный SDR, а HDR появляется только тогда, когда он нужен
-
-**Как работает.** Приложение находит игры в Steam, GOG, Epic, EA app, Ubisoft Connect, Xbox, Rockstar и в ваших папках и проверяет поддержку HDR по Steam, PCGamingWiki и файлам игры. Раз в 0,25 с оно смотрит список запущенных процессов. Когда стартует игра с авто-HDR, приложение включает HDR на выбранных мониторах, а после выхода из игры выключает его. HDR, включённый до игры, остаётся включённым
-
-**Режим монитора.** Приложение может на время игры или любой программы переключать монитор в сохранённый режим изображения, например с local dimming. Нажмите «Настроить режим для игр» в разделе «Мониторы» и по подсказкам переключите кнопками монитора обычный режим, режим для игр и снова обычный: приложение само найдёт команду, которая переключает режим. Затем включите «Режим монитора» у нужных игр в разделе «Игры». Нужен включённый DDC/CI в меню монитора. Если монитор не умеет переключать режимы с компьютера, настройка об этом скажет и ничего не сохранит
-
-**Безопасность**
-
-- Приложение меняет в Windows только переключатель HDR на выбранных мониторах, тот же, что в «Параметры → Система → Дисплей», и режим изображения монитора, если вы настроили режим для игр. Разрешение, частоту, цветовые профили и настройки драйвера оно не трогает
-- В игры ничего не внедряет, файлы игр только читает, реестр только читает
-- В сеть ходит только в Steam Store и PCGamingWiki и передаёт номер игры в Steam или GOG либо её название, а при запуске спрашивает у GitHub номер последней версии. Ни телеметрии, ни аккаунтов, ни автообновлений. Проверку в интернете и проверку обновлений можно выключить в настройках
-- Права администратора нужны только для «Ждать HDR». Чтобы не было окна UAC при каждом входе, приложение запускается через планировщик заданий из `C:\Program Files\Auto HDR`, где его не может подменить обычная программа
-
-**Установка.** Скачайте `AutoHdr-<версия>-win-x64.zip` со страницы [Releases](https://github.com/TatsukiJane/HDR-Keeper/releases/latest) и распакуйте в любую папку. Ставить .NET не нужно. Программа не подписана, поэтому Windows может показать окно SmartScreen: нажмите «Подробнее», затем «Выполнить в любом случае». В разделе «Настройки» включите «Автозапуск при входе в Windows»
-
-**Обновление.** При запуске приложение проверяет, нет ли на GitHub новой версии, и предлагает открыть страницу загрузки. Сами обновления оно не скачивает и не ставит. Распакуйте новый архив и запустите в его папке `AutoHdr.exe --install-task`, чтобы обновить копию в Program Files
-
-**Удаление.** Выключите автозапуск в настройках, закройте HDR Keeper через меню значка в трее и удалите папки `C:\Program Files\Auto HDR` и `%LOCALAPPDATA%\AutoHdr`
-
-**Лицензия.** Код открыт для чтения, но это не open source. [PolyForm Strict 1.0.0](LICENSE.md) разрешает бесплатно пользоваться программой в некоммерческих целях. Распространять код или программу, менять их и делать на их основе свои версии нельзя. Скачивайте HDR Keeper только со страницы [Releases](https://github.com/TatsukiJane/HDR-Keeper/releases)

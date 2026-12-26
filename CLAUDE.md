@@ -325,4 +325,4 @@ build.ps1               dotnet publish self-contained, win-x64: dist\AutoHdr.exe
 3. Упаковать содержимое `dist` (exe и `*_cor3.dll`, больше ничего):
    `Compress-Archive dist\* AutoHdr-<версия>-win-x64.zip`.
 4. Опубликовать: `gh release create v<версия> AutoHdr-<версия>-win-x64.zip --title "HDR Keeper <версия>" --notes-file <файл>`.
-   Описание — на русском и английском: что нового и как установить.
+   Описание релиза и репозитория, README — только на английском: так решил пользователь 26 декабря 2026. Интерфейс остаётся на двух языках.
